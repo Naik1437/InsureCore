@@ -1,6 +1,6 @@
 # Assessment matrix
 
-All 15 assessment sections are tracked against the original handbook with source/runtime evidence. A genuine encrypted restore matched row counts and checksums for 15 tables; an isolated BullMQ recovery/de-duplication drill passed. Current hosted quality and migration-policy status, evaluator approval, security and deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md. Quality run 46856814030 was still running at last check.
+All 15 assessment sections are tracked against the original handbook with source/runtime evidence. A genuine encrypted restore matched row counts and checksums for 15 tables; an isolated BullMQ recovery/de-duplication drill passed. PR #1 was merged after two successful hosted quality runs and migration policy; post-merge main quality run 46859112877 was still running at last check. Remaining evaluator, security and deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md.
 
 | Assessment | Requirement | Implementation | Verification | Evidence | Status |
 |---|---|---|---|---|---|
