@@ -130,3 +130,10 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 - Added forbidden-action assertions to the live API security regression: admin settlement and endorsement decision, finance underwriting and product creation, and agent customer creation all return 403. Existing lifecycle evidence for cross-customer 404, finance/agent document 403, invalid premium, expiry/exclusion, missing evidence, duplicate claim/settlement and concurrent approval was reused.
 - Added `api/test/role-middleware.test.mjs` to exercise the actual RBAC middleware directly under Node coverage. Allowed role proceeds; disallowed role gets a safe 403. Focused security API test **1/1 passed**; middleware coverage test **1/1 passed**.
 - A15 incident cases are already demonstrated by `api/test/lifecycle.test.mjs` and the isolated worker-recovery drill: duplicate settlement/idempotency, tampered premium recalculation, missing evidence containment, unauthorized document access, failed payout recovery, worker interruption/retry and post-recovery Ready state. These completed exercises were not rerun.
+
+### Renewal idempotency and appeal API regression (2026-12-02)
+
+- Inspection found that renewing a policy twice reached the database unique constraint on `policies.previous_id` and could surface as an internal error. The endpoint now treats the uniqueness conflict as a safe HTTP 409 business conflict and emits no duplicate renewal audit entry.
+- Extended the live synthetic API lifecycle test to verify renewal starts the day after expiry, the new policy is persisted, repeat renewal returns 409, and a rejected claim can be appealed with the status persisted as `appealed`.
+- Verification: `node --test api/test/lifecycle.test.mjs` — **1/1 passed** against the running application; `git diff --check` passed. This reused the existing lifecycle setup and added no dependency or service rebuild.
+- The user confirmed hosted quality run [46917310934](https://github.com/Naik1437/InsureCore/actions/runs/46917310934) passed. Staging execution and approval-protected release remain unverified; no deployment is claimed.

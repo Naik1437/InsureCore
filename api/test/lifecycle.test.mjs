@@ -44,6 +44,12 @@ test('persisted lifecycle, eligibility, evidence permissions and financial concu
   const agentQuotePath='/quotes/'+agentQuote.body.id;
   await underwriter.post(agentQuotePath+'/decision').send({decision:'approved',note:'Synthetic agent renewal workflow'}).expect(200);
   const agentPolicy=await agent.post(agentQuotePath+'/issue').send({starts_on:incident}).expect(201);
+  const renewed=await agent.post('/policies/'+agentPolicy.body.id+'/renew').send({}).expect(201);
+  assert.equal(renewed.body.previous_id,agentPolicy.body.id);
+  assert.equal(renewed.body.starts_on,new Date(Date.parse(agentPolicy.body.ends_on+'T00:00:00Z')+86400000).toISOString().slice(0,10));
+  const persistedRenewal=(await agent.get('/policies/'+renewed.body.id).expect(200)).body;
+  assert.equal(persistedRenewal.previous_id,agentPolicy.body.id);
+  await agent.post('/policies/'+agentPolicy.body.id+'/renew').send({}).expect(409);
   await holder.get('/policies/'+agentPolicy.body.id).expect(404);
   const requestEndorsement=await agent.post('/policies/'+agentPolicy.body.id+'/endorsements')
     .send({note:'Increase declared value',changes:{sum_insured:'120000.00',deductible:'750.00'}}).expect(201);
@@ -65,6 +71,13 @@ test('persisted lifecycle, eligibility, evidence permissions and financial concu
   const submitted=await holder.post('/claims').send(base).expect(201);
   assert.equal(submitted.body.payable,'2000.20');
   await holder.post('/claims').send(base).expect(409);
+  const appealCase=await holder.post('/claims').send({...base,incident_ref:'QA-APPEAL-'+randomUUID(),description:'Synthetic appeal workflow'}).expect(201);
+  const appealPath='/claims/'+appealCase.body.id;
+  await claims.post(appealPath+'/assign').send({}).expect(200);
+  await claims.post(appealPath+'/assessment').send({decision:'rejected',note:'Synthetic exclusion review'}).expect(200);
+  const appealed=await holder.post(appealPath+'/appeal').send({note:'Request a second review'}).expect(200);
+  assert.equal(appealed.body.status,'appealed');
+  assert.equal((await holder.get(appealPath).expect(200)).body.status,'appealed');
   const path='/claims/'+submitted.body.id;
   await claims.post(path+'/assign').send({}).expect(200);
   const approve=()=>claims.post(path+'/assessment').send({decision:'approved',note:'Evidence reviewed'});

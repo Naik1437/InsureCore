@@ -116,7 +116,9 @@ policies.post('/policies/:id/renew',roles('agent','underwriter'),async(req,res)=
     const p=await getPolicy(db,req,true);
     const row=await one(db,`INSERT INTO policies(previous_id,customer_id,product_id,coverage,exclusions,deductible,sum_insured,premium,rule_version,starts_on,ends_on)
       SELECT id,customer_id,product_id,coverage,exclusions,deductible,sum_insured,premium,rule_version,
-      ends_on+1,(ends_on+interval '1 year')::date FROM policies WHERE id=$1 RETURNING *`,[p.id]);
+      ends_on+1,(ends_on+interval '1 year')::date FROM policies WHERE id=$1
+      ON CONFLICT(previous_id) DO NOTHING RETURNING *`,[p.id]);
+    requireState(row,'This policy has already been renewed');
     await audit(db,req,'policy.renewed',row.id);
     return row;
   }));

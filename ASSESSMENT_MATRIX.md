@@ -38,15 +38,15 @@ All 15 assessment sections remain linked to original requirements and current ev
 | 02 Insurance backend APIs | Assessment-specific README or documentation describing setup, design, and usage. | README.md, docs/ARCHITECTURE.md, docs/OPERATIONS.md | Review instructions and design | docs/VERIFICATION.md | IMPLEMENTED |
 | 02 Insurance backend APIs | Automated test files and a captured test run or CI result. | api/policies.mjs, api/claims.mjs, api/documents.mjs, docs/VERIFICATION.md | API suite 3/3 | docs/VERIFICATION.md | IMPLEMENTED |
 | 02 Insurance backend APIs | Screenshots, short screen recording, API collection, logs, or live URL as appropriate to the assessment. | docs/DEMO.md, docs/InsureCore.postman_collection.json | Capture local browser and API evidence | docs/VERIFICATION.md | PARTIAL |
-| 02 Insurance backend APIs | Implement quotes | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | policy issue | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | renewal | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
+| 02 Insurance backend APIs | Implement quotes | api/policies.mjs | Live Supertest lifecycle: quote calculation and persistence | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | policy issue | api/policies.mjs | Live Supertest lifecycle: issuance and persisted policy | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | renewal | api/policies.mjs | Live Supertest: renewal date/persistence and duplicate request returns 409 | docs/VERIFICATION.md | IMPLEMENTED |
 | 02 Insurance backend APIs | endorsement | api/policies.mjs | Agent request, underwriter approval/rejection, locked policy update | docs/VERIFICATION.md | IMPLEMENTED |
-| 02 Insurance backend APIs | claims | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | evidence | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | assessment | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | appeal | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
-| 02 Insurance backend APIs | and settlement APIs | api/policies.mjs, api/claims.mjs, api/documents.mjs | Supertest lifecycle | PROJECT_STATUS.md | PARTIAL |
+| 02 Insurance backend APIs | claims | api/claims.mjs | Live persisted lifecycle and duplicate claim rejection | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | evidence | api/documents.mjs | Live upload, worker processing, retrieval and authorization checks | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | assessment | api/claims.mjs | Live assignment, evidence gate, concurrent approval and rejection | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | appeal | api/claims.mjs | Live rejected-to-appealed transition and persisted readback | docs/VERIFICATION.md | IMPLEMENTED |
+| 02 Insurance backend APIs | and settlement APIs | api/claims.mjs | Live payout failure/retry, idempotency and signed callback checks | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | Objective: Model products, coverage, policies, premiums, insured parties, claims, documents, decisions, payments, and immutable audit history. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | Create the required implementation in the project repository using clear module boundaries and readable naming. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | Consider concurrency, duplicate requests/events, transaction boundaries, and safe retry behavior where relevant. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
