@@ -30,5 +30,21 @@ def test_analytics():
                 reviewed_at="2025-01-01T03:30:00Z")
     assert client.post("/summary", json={"claims":[item]}).json() == {
         "volumes":{"settled":1}, "total":1, "average_review_hours":3.5,
-        "high_value_count":1, "high_value_threshold":"100000.00"}
+        "high_value_count":1, "high_value_threshold":"100000.00",
+        "anomaly_indicators":{"high_value_claim_count":1,"reviews_over_72_hours":0},
+        "risk_report":{"high_value_share_percent":"100.00","open_claim_count":0,"long_review_count":0}}
     assert client.post("/summary", json={"claims":[{**item,"status":"???"}]}).status_code == 422
+
+def test_analytics_anomaly_and_risk_aggregates():
+    client = TestClient(analytics)
+    slow = dict(status="approved", amount="150000.00", created_at="2025-01-01T00:00:00Z",
+                reviewed_at="2025-01-05T00:00:00Z")
+    open_claim = dict(status="review", amount="5000.00", created_at="2025-01-02T00:00:00Z")
+    response = client.post("/summary", json={"claims":[slow, open_claim]})
+    assert response.status_code == 200
+    assert response.json()["anomaly_indicators"] == {
+        "high_value_claim_count":1,"reviews_over_72_hours":1}
+    assert response.json()["risk_report"] == {
+        "high_value_share_percent":"50.00","open_claim_count":1,"long_review_count":1}
+    assert client.post("/summary", json={"claims":[]}).json()["risk_report"] == {
+        "high_value_share_percent":"0.00","open_claim_count":0,"long_review_count":0}
