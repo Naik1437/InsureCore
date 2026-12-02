@@ -29,7 +29,10 @@ test('persisted lifecycle, eligibility, evidence permissions and financial concu
   assert.equal((await holder.get('/quotes?q='+quote.body.id).expect(200)).body.items[0].status,'approved');
   const incident=new Date().toISOString().slice(0,10);
   const issued=await underwriter.post(quotePath+'/issue').send({starts_on:incident}).expect(201);
-  const customerId=(await agent.get('/customers').expect(200)).body.items[0].id;
+  const identity='SYN-'+randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();
+  const otherCustomer=await admin.post('/customers').send({name:'Synthetic Other',email:'other-'+randomUUID()+'@insurecore.test',
+    password:'DemoInsure!2026',identity_reference:identity}).expect(201);
+  const customerId=otherCustomer.body.id;
   const agentQuote=await agent.post('/quotes').send({customer_id:customerId,product_id:home.id,sum_insured:'100000.00',risk:'standard'}).expect(201);
   const agentQuotePath='/quotes/'+agentQuote.body.id;
   await underwriter.post(agentQuotePath+'/decision').send({decision:'approved',note:'Synthetic agent renewal workflow'}).expect(200);

@@ -24,6 +24,8 @@ Use an ARM64 Linux VM with Docker Compose installed and test image and dependenc
 
 For a consistent local rehearsal, pause application writes and worker dispatch before taking both snapshots. Install age and set BACKUP_RECIPIENT to an age public recipient. Run `sh scripts/backup.sh` and retain encrypted database and object archives in approved storage. Protect the key separately. Set BACKUP_IDENTITY to the identity file and run `sh scripts/restore-drill.sh backups/TIMESTAMP.database.age`. This creates a timestamped drill database and prints counts of policies, settlements, and audit entries. Restore evidence into an isolated storage volume and verify representative object hashes and authorized downloads before promoting a restore. Record counts, hashes, elapsed time and gaps. The object restore and verification steps require a separate rehearsal.
 
+Existing SQL migrations are immutable after merge. Add a new file named `NNN_name.sql`; the `Migration review` workflow rejects modifications, deletions, and non-versioned additions. CODEOWNERS requests review for database and workflow changes; branch protection enforces the configured status checks and reviewer policy when enabled by repository administrators.
+
 ## Incident simulations
 
 | Incident | Reproduce in a disposable demo run | Expected control and evidence |

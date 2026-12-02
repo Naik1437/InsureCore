@@ -1,23 +1,25 @@
 # Project status
 
-All 15 assessments were reviewed against the original handbook, ASSESSMENT_SOURCE.txt, and ASSESSMENT_MATRIX.md. Runtime verification was completed locally on 2026-12-02 after Docker/network approval. No external deployment, push, or paid resource was created.
+All 15 assessment entries are tracked below against the original handbook and matrix. Local verification was performed 2026-12-02. Repository remains private; no external deployment or paid resource was created.
 
 | # | Assessment | Status | Evidence or remaining work |
 |---|---|---|---|
-| 01 | Insurance frontend | PARTIAL | Six-role Playwright checks passed; browser lifecycle and mobile overflow check passed. Desktop/mobile screenshots are in docs/evidence/prompt2/. One combined run hit the configured login rate limit (admin 429); broader accessibility/visual review remains. |
+| 01 | Insurance frontend | PARTIAL | Clean combined Playwright run passed 8/8 after the configured 60-second login window reset; six roles, lifecycle and mobile overflow covered. Screenshots are in docs/evidence/prompt2/. Comprehensive accessibility review remains. |
 | 02 | Insurance backend APIs | IMPLEMENTED | Quotes, issuance, renewal, structured endorsement approval, claim lifecycle and signed payout callback exercised by API integration tests. |
 | 03 | Insurance database | IMPLEMENTED | Migrations 001–003 applied; constraints, indexes, endorsement state, callback dedupe and SMS delivery tables verified at runtime. |
 | 04 | Insurance access security | PARTIAL | Role/ownership checks, secure evidence permissions, HMAC callback signature/time/replay checks and secret rotation verified. Production identity/DB role separation remains. |
-| 05 | Python premium and eligibility engine | PARTIAL | Decimal core and service verified; Python suite passed 8 tests. |
+| 05 | Python premium and eligibility engine | PARTIAL | Decimal core and service tests pass (8); hosted audit prompted FastAPI 0.151.0, Starlette 1.3.1 and pytest 9.0.3 upgrades. Latest PR audit is pending. |
 | 06 | FastAPI claims analytics | IMPLEMENTED | Time window, volumes, review timing and high-value indicator in source; service healthy. |
 | 07 | Claims workflow engine | IMPLEMENTED | Full persisted synthetic lifecycle passed, including evidence gate, appeal/review states, payment idempotency and signed payout finalization. |
 | 08 | Insurance integrations | IMPLEMENTED | Rotated SeaweedFS S3 credential verified (both old key parts rejected); signed/deduplicated payout callback including failed payout recovery; 23 SMS records to synthetic destinations and 23 Mailpit captures. Identity remains a synthetic mock. |
 | 09 | Docker insurance stack | IMPLEMENTED | Ten local containers (nine core services plus Mailpit) running; API readiness and service health verified. SeaweedFS provides private S3-compatible storage. |
-| 10 | Git change governance | PARTIAL | Local Git initialized and review templates written. Staging failed because .git/index.lock is read-only. GitHub repository rules, code owners, issue linkage and release evidence pending. |
-| 11 | Insurance CI/CD | PARTIAL | Quality and gated release validation workflows written. Hosted CI and staging evidence pending. |
-| 12 | Claims and policy testing | PARTIAL | API 3/3, Python 8/8, Vitest 2/2; Playwright role suite 6/6, lifecycle 1/1, mobile 1/1 passed individually. Combined run 7/8 because repeated runs exceeded login rate limit (admin 429). |
+| 10 | Git change governance | PARTIAL | Private repository, six commits across main and PR branch, CODEOWNERS, issue/PR templates and PR #1. Branch protection was rejected with HTTP 403 because this plan requires GitHub Pro for private repositories. |
+| 11 | Insurance CI/CD | PARTIAL | Migration policy run 46857697484 and quality run 46857686471 passed for commit 49b9635; duplicate quality run 46857697473 remained in progress at last check. Required reviewer protection is unavailable on this plan (HTTP 422). |
+| 12 | Claims and policy testing | PARTIAL | API 4/4 (including lifecycle and fail-closed premium outage), Python 8/8, Vitest 2/2 and Playwright 8/8 pass. Broader accessibility/coverage evidence and direct cross-role API rejection remain. |
 | 13 | Insurance API documentation | IMPLEMENTED | Swagger and Postman artifacts plus `docs/INTEGRATIONS.md` describe endorsements, callback signature/replay contract, S3 and SMS sandbox. Runtime callback contract passed. |
-| 14 | Insurance deployment | PARTIAL | Reverse proxy and HTTPS overlay exist. Backup restore rehearsal was inconclusive (no usable count evidence); encrypted backup tool `age` is unavailable. Domain, monitoring and verified restore evidence pending. |
-| 15 | Insurance incident simulation | PARTIAL | API and browser lifecycle checks passed; full browser suite had one admin login 429 after repeated runs. Worker outage/recovery and verified backup/restore drills remain. |
+| 14 | Insurance deployment | PARTIAL | Reverse proxy and HTTPS overlay exist. Encrypted isolated restore verified 15 public tables with matching row counts and row-set checksums; external domain/monitoring/deployment remain pending. |
+| 15 | Insurance incident simulation | PARTIAL | Encrypted isolated restore matched all 15 table counts/checksums. Isolated BullMQ worker interruption recovered its job and reused the duplicate job ID. Live document queue outage remains untested. |
+
+Marks estimate: retain the independent audit baseline of **1010/1500 (67.3%)** pending evaluator rescoring. This session added verified recovery evidence and a focused premium outage test; it does not claim evaluator-awarded marks.
 
 See [verification](docs/VERIFICATION.md) for executed checks.
