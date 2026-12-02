@@ -129,7 +129,9 @@ test('persisted lifecycle, eligibility, evidence permissions and financial concu
     .set('X-Payment-Timestamp',timestamp).set('X-Payment-Signature',signature).send(raw);
   await guest.post('/v1/integrations/payments/callback').set('X-Payment-Timestamp',timestamp)
     .set('X-Payment-Signature','0'.repeat(64)).send(raw).expect(401);
-  await callback().expect(200,{accepted:true,duplicate:false});
+  const callbackReplay=await Promise.all([callback(),callback()]);
+  assert.deepEqual(callbackReplay.map(result=>result.status),[200,200]);
+  assert.deepEqual(callbackReplay.map(result=>result.body.duplicate).sort(),[false,true]);
   await callback().expect(200,{accepted:true,duplicate:true});
   const audit=(await admin.get('/audit').expect(200)).body.items;
   assert.equal(audit.filter(event=>event.target_id===submitted.body.id&&event.action==='claim.settled').length,1);

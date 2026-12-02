@@ -151,3 +151,20 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 - `staging` allows protected branches only and has no reviewer gate. `Production` has a branch-policy rule and one configured reviewer; `prevent_self_review` is false.
 - Release workflow now references `Production` exactly. The workflow has not been run against that environment; no approval or deployment is claimed. Quality run 46933158650 was confirmed successful for b3c579e.
 - Added a focused underwriter rejection workflow test: agent creates a synthetic quote, underwriter rejects with required notes, and the persisted `declined` status appears in the UI. Empty-note validity and focus containment are asserted. Playwright: **1/1 passed**. An initial locator assertion incorrectly expected the UUID to be rendered in the table; it was replaced with API persistence plus visible status assertions. No application defect was found.
+- A15/A12 concurrent callback replay: extended the synthetic persisted lifecycle test to submit two valid signed callbacks with the same provider event concurrently. Detection was one `duplicate:false` and one `duplicate:true`; investigation read the persisted payment/claim state; containment was callback event deduplication and a single settlement audit; recovery replay returned `duplicate:true`; post-recovery claim status and payment amount remained settled/correct. Targeted `node --test api/test/lifecycle.test.mjs`: **1/1 passed**. No application defect was found.
+
+## A15 incidents, monitoring, redaction, contracts and CI (2026-12-03)
+
+| Check | Result |
+|---|---|
+| Interrupted concurrent callback replay test (`api/test/lifecycle.test.mjs`) | Re-executed: **1/1 passed**. Executed again after API changes: **1/1 passed**. |
+| `node --test test/monitoring-redaction.test.mjs` (new) | **4/4 passed**: secret/contact redaction, raw secrets absent from log line, alert rule evaluation, denial-spike alert. |
+| `role-middleware`, `monitoring-redaction`, `security-boundaries` | **6/6 passed** after the API rebuild. |
+| Live metrics gating after rebuilding only the `api` container | `GET /api/metrics` via proxy → 404; internal `GET :4172/metrics` → 200 with alert gauges. |
+| Live `/v1/monitoring/alerts` RBAC | admin 200, agent 403, unauthenticated 401. |
+| `node scripts/incident-drill.mjs` | All 5 incident drills and the post-check **passed**. Output: `docs/incidents/drill-output-2026-12-03.txt`. Faults were injected only inside rolled-back transactions. |
+| `npx playwright test tests/accessibility.spec.ts` (new) | **6/6 portals passed**: lang, a single h1, main landmark, named controls, img alt, unique ids, keyboard focus on every workspace page. The first two runs failed because of test timing (rendering race, Overview heading locator), not application defects. axe-core was not added: its install was not permitted in this session. |
+| OpenAPI success schemas | 32 operations now have exact success codes and typed component schemas, replacing the generic 200/201/202 objects. `/v1/analytics` and `/v1/dashboard` remain generic objects. `check-api-contract.mjs`: **35 operations consistent**. Live response-to-schema validation was not run. |
+| gitleaks v8.21.2 local history scan | 34 commits, **no leaks found**. |
+| `docker compose -f compose.yaml -f deploy/https.yaml config` | Renders. |
+| New `security.yml` / reworked `release.yml` | Written. Hosted runs are pending on the PR. The release workflow has not been executed and no deployment was performed. |

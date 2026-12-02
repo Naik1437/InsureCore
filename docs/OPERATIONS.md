@@ -2,7 +2,7 @@
 
 ## Local diagnostics
 
-Use `docker compose ps` and `docker compose logs --tail=100 api worker premium analytics`. Check `/api/ready` for PostgreSQL, Redis, S3 and Python dependency status. API logs include the response request ID, matched route, and status. `/api/metrics` exposes in-process request and error counters. Use those with readiness for uptime and 5xx alerts. Production monitoring and alert delivery require setup.
+Use `docker compose ps` and `docker compose logs --tail=100 api worker premium analytics`. Check `/api/ready` for PostgreSQL, Redis, S3 and Python dependency status. API logs include the response request ID, matched route, and status. `/metrics` (Prometheus text) exposes request, 5xx, 401, 403 and 409 counters plus `insurecore_alert{rule,severity}` gauges. It is reachable on the internal network; through the public proxy it returns 404 unless `Authorization: Bearer $METRICS_TOKEN` is sent. Administrators can call `GET /api/v1/monitoring/alerts`. Rules (`api/monitoring.mjs`): duplicate settlement, settled without succeeded payment, failed unrecovered payout, failed or stuck evidence, premium/engine mismatch, claim review older than 72 h, and authorization-denial spike (`ALERT_DENIAL_THRESHOLD`, default 20 in 5 min). Active alerts are also written as redacted `alert` log lines. Delivery to a pager, email or uptime service requires a deployment target. Incident drills: `docs/incidents/README.md`.
 
 ## Email sandbox
 
