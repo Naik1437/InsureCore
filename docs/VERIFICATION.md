@@ -178,4 +178,4 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 | Live DB evidence | 186 SMS delivery records, 0 non-`sandbox:` destinations; 187 notifications delivered by email and 187 by SMS; 23 `customer.mock_identity_verified` audit events; 95 deduplicated payment provider events. |
 | Mailpit API inside its container | 187 captured messages. |
 | Anonymous S3 access from the Compose network | bucket list 403, object get 403. |
-| Not claimed | No third-party payment or SMS sandbox is used: both need account credentials. No live SMS retry occurred in this data set (0 notifications retried); retry is covered by the worker tests. |
+| Not claimed | No third-party payment or SMS sandbox is used: both need account credentials. No live SMS retry occurred in this data set (0 notifications retried); no automated test exercises SMS retry. `SMS_SANDBOX_FAIL_ATTEMPTS` exists for a manual rehearsal, which was not run here. |
