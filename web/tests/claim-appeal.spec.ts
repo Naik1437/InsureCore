@@ -45,7 +45,13 @@ test('policyholder appeal follows claim rejection and persists',async({page})=>{
   await signOut(page); await signIn(page,'policyholder'); await claims(page); await openClaim(page,ref);
   await expect(page.getByRole('button',{name:'Appeal decision'})).toBeVisible();
   await page.getByRole('button',{name:'Appeal decision'}).click();
-  await page.getByLabel('Decision or change notes').fill('Please review attached evidence again');
+  const appealDialog=page.getByRole('dialog');
+  const appealNote=page.getByLabel('Decision or change notes');
+  await expect(appealDialog).toBeVisible();
+  await page.keyboard.press('Tab');
+  expect(await appealDialog.evaluate(element=>element.contains(document.activeElement))).toBe(true);
+  expect(await appealNote.evaluate(element=>(element as HTMLTextAreaElement).checkValidity())).toBe(false);
+  await appealNote.fill('Please review attached evidence again');
   const appeal=await submit(page,'Appeal decision'); expect(appeal.status()).toBe(200);
   await expect(page.getByRole('region',{name:'Record details'}).locator('dl').getByText('Appealed',{exact:true})).toBeVisible();
 });

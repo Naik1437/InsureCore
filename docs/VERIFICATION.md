@@ -137,3 +137,10 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 - Extended the live synthetic API lifecycle test to verify renewal starts the day after expiry, the new policy is persisted, repeat renewal returns 409, and a rejected claim can be appealed with the status persisted as `appealed`.
 - Verification: `node --test api/test/lifecycle.test.mjs` — **1/1 passed** against the running application; `git diff --check` passed. This reused the existing lifecycle setup and added no dependency or service rebuild.
 - The user confirmed hosted quality run [46917310934](https://github.com/Naik1437/InsureCore/actions/runs/46917310934) passed. Staging execution and approval-protected release remain unverified; no deployment is claimed.
+
+### Final focused incident, browser, and contract checks (2026-12-02)
+
+- A15 synthetic dependency incident: an isolated local premium-service stub returned 503 with internal detail; the API client reported a generic safe 503, then returned a valid calculation after the stub recovered. `node --test api/test/service.test.mjs`: **2/2 passed** (including the existing refused-connection case). No live service or database was interrupted.
+- A01 appeal workflow: targeted `claim-appeal.spec.ts` **1/1 passed**. Keyboard focus remained within the modal, required-note validity was false while empty, and the completed appeal persisted in the UI. No application defect was found.
+- A13: `node scripts/check-api-contract.mjs` reported **34 implemented operations** consistent with OpenAPI and Postman. Live Swagger returned **200**; authenticated `GET /v1/products` returned **200** and malformed `POST /v1/quotes` returned documented **422** with a safe error.
+- Release candidate [v0.1.0-rc.1](https://github.com/Naik1437/InsureCore/releases/tag/v0.1.0-rc.1) is a prerelease targeting commit `913f1fac55ad2b1dc41907ca1a7680cef76cf18a`, for which Quality run [46927718776](https://github.com/Naik1437/InsureCore/actions/runs/46927718776) was confirmed successful. No staging/production deployment or reviewer approval is claimed.
