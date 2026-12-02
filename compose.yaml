@@ -88,6 +88,8 @@ services:
     <<: *api
     environment:
       DATABASE_URL: postgresql://insurecore_migrator:${POSTGRES_MIGRATOR_PASSWORD:?required}@db:5432/insurecore
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-DemoInsure!2026}
     command: ["node","migrate.mjs"]
     depends_on:
       db-roles: {condition: service_completed_successfully}
