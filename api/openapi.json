@@ -2,7 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "InsureCore",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "Synthetic-data insurance operations API. Authenticated routes use the HttpOnly ic_access cookie. Session refresh/logout routes and health probes do not require an existing session. Policy, claim and document rows are further scoped by customer ownership."
   },
   "servers": [
     {
@@ -21,6 +22,45 @@
         "in": "cookie",
         "name": "ic_access"
       }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "example": "Check the values you entered"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "request_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "paths": {
@@ -29,34 +69,128 @@
         "summary": "GET /health",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "getHealth",
+        "tags": [
+          "system"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/ready": {
@@ -64,34 +198,128 @@
         "summary": "GET /ready",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "getReady",
+        "tags": [
+          "system"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/auth/login": {
@@ -99,31 +327,120 @@
         "summary": "POST /v1/auth/login",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -146,7 +463,12 @@
             }
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "postAuthLogin",
+        "tags": [
+          "auth"
+        ],
+        "description": "Authentication endpoint; login is rate limited and refresh rotates the session credential."
       }
     },
     "/v1/auth/me": {
@@ -154,33 +476,128 @@
         "summary": "GET /v1/auth/me",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getAuthMe",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "description": "Authentication endpoint; login is rate limited and refresh rotates the session credential."
       }
     },
     "/v1/auth/refresh": {
@@ -188,34 +605,128 @@
         "summary": "POST /v1/auth/refresh",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "postAuthRefresh",
+        "tags": [
+          "auth"
+        ],
+        "description": "Authentication endpoint; login is rate limited and refresh rotates the session credential."
       }
     },
     "/v1/auth/logout": {
@@ -223,34 +734,128 @@
         "summary": "POST /v1/auth/logout",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
-        "security": []
+        "security": [],
+        "operationId": "postAuthLogout",
+        "tags": [
+          "auth"
+        ],
+        "description": "Authentication endpoint; login is rate limited and refresh rotates the session credential."
       }
     },
     "/v1/quotes": {
@@ -258,31 +863,120 @@
         "summary": "GET /v1/quotes",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -310,37 +1004,131 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "operationId": "getQuotes",
+        "tags": [
+          "quotes"
+        ],
+        "description": "Quote reads are scoped to policyholders and agents; creation is limited to policyholders and agents."
       },
       "post": {
         "summary": "POST /v1/quotes",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -366,7 +1154,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postQuotes",
+        "tags": [
+          "quotes"
+        ],
+        "description": "Quote reads are scoped to policyholders and agents; creation is limited to policyholders and agents."
       }
     },
     "/v1/policies": {
@@ -374,31 +1167,120 @@
         "summary": "GET /v1/policies",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -426,7 +1308,12 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "operationId": "getPolicies",
+        "tags": [
+          "policies"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/claims": {
@@ -434,31 +1321,120 @@
         "summary": "GET /v1/claims",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -486,37 +1462,131 @@
               "type": "string"
             }
           }
-        ]
+        ],
+        "operationId": "getClaims",
+        "tags": [
+          "claims"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       },
       "post": {
         "summary": "POST /v1/claims",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -554,7 +1624,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postClaims",
+        "tags": [
+          "claims"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/products": {
@@ -562,63 +1637,246 @@
         "summary": "GET /v1/products",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getProducts",
+        "tags": [
+          "products"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       },
       "post": {
         "summary": "POST /v1/products",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -666,7 +1924,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postProducts",
+        "tags": [
+          "products"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/customers": {
@@ -674,63 +1937,246 @@
         "summary": "GET /v1/customers",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getCustomers",
+        "tags": [
+          "customers"
+        ],
+        "description": "Customer reads are available to agents/administrators; creation and product administration require administrator role."
       },
       "post": {
         "summary": "POST /v1/customers",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -760,7 +2206,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postCustomers",
+        "tags": [
+          "customers"
+        ],
+        "description": "Customer reads are available to agents/administrators; creation and product administration require administrator role."
       }
     },
     "/v1/audit": {
@@ -768,33 +2219,127 @@
         "summary": "GET /v1/audit",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getAudit",
+        "tags": [
+          "audit"
+        ],
+        "description": "Administrator only."
       }
     },
     "/v1/analytics": {
@@ -802,33 +2347,127 @@
         "summary": "GET /v1/analytics",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getAnalytics",
+        "tags": [
+          "analytics"
+        ],
+        "description": "Claims officer, finance officer or administrator."
       }
     },
     "/v1/notifications": {
@@ -836,33 +2475,127 @@
         "summary": "GET /v1/notifications",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getNotifications",
+        "tags": [
+          "notifications"
+        ],
+        "description": "Authenticated user; results are restricted to that user."
       }
     },
     "/v1/policies/{id}": {
@@ -870,31 +2603,120 @@
         "summary": "GET /v1/policies/{id}",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -907,7 +2729,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "getPoliciesId",
+        "tags": [
+          "policies"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/claims/{id}": {
@@ -915,31 +2742,120 @@
         "summary": "GET /v1/claims/{id}",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -952,7 +2868,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "getClaimsId",
+        "tags": [
+          "claims"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/quotes/{id}/decision": {
@@ -960,31 +2881,120 @@
         "summary": "POST /v1/quotes/{id}/decision",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1017,7 +3027,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postQuotesIdDecision",
+        "tags": [
+          "quotes"
+        ],
+        "description": "Underwriter only. Decision is auditable and a pending quote may be decided once."
       }
     },
     "/v1/quotes/{id}/issue": {
@@ -1025,31 +3040,120 @@
         "summary": "POST /v1/quotes/{id}/issue",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1078,7 +3182,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postQuotesIdIssue",
+        "tags": [
+          "quotes"
+        ],
+        "description": "Agent or underwriter. The agent must own the quote; only approved quotes can issue."
       }
     },
     "/v1/policies/{id}/endorsements": {
@@ -1086,31 +3195,120 @@
         "summary": "POST /v1/policies/{id}/endorsements",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1139,7 +3337,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postPoliciesIdEndorsements",
+        "tags": [
+          "policies"
+        ],
+        "description": "Endorsement requests are policy-scoped; decisions require the underwriter role."
       }
     },
     "/v1/policies/{id}/renew": {
@@ -1147,31 +3350,120 @@
         "summary": "POST /v1/policies/{id}/renew",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1184,7 +3476,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "postPoliciesIdRenew",
+        "tags": [
+          "policies"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/claims/{id}/assign": {
@@ -1192,31 +3489,120 @@
         "summary": "POST /v1/claims/{id}/assign",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1229,7 +3615,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "postClaimsIdAssign",
+        "tags": [
+          "claims"
+        ],
+        "description": "Claims officer only."
       }
     },
     "/v1/claims/{id}/assessment": {
@@ -1237,31 +3628,120 @@
         "summary": "POST /v1/claims/{id}/assessment",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1294,7 +3774,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postClaimsIdAssessment",
+        "tags": [
+          "claims"
+        ],
+        "description": "Claims officer only. Approval requires processed evidence."
       }
     },
     "/v1/claims/{id}/appeal": {
@@ -1302,31 +3787,120 @@
         "summary": "POST /v1/claims/{id}/appeal",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1355,7 +3929,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postClaimsIdAppeal",
+        "tags": [
+          "claims"
+        ],
+        "description": "Policyholder only; an appeal is accepted only for a rejected claim owned by that customer."
       }
     },
     "/v1/claims/{id}/settlement": {
@@ -1363,31 +3942,120 @@
         "summary": "POST /v1/claims/{id}/settlement",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1409,7 +4077,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "postClaimsIdSettlement",
+        "tags": [
+          "claims"
+        ],
+        "description": "Finance role only. Requires an Idempotency-Key; sandbox outcome overrides are demo-mode only."
       }
     },
     "/v1/claims/{id}/documents": {
@@ -1417,31 +4090,120 @@
         "summary": "POST /v1/claims/{id}/documents",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1473,7 +4235,12 @@
               }
             }
           }
-        }
+        },
+        "operationId": "postClaimsIdDocuments",
+        "tags": [
+          "claims"
+        ],
+        "description": "Uploads are policyholder-only and limited to supported evidence formats. Downloads require policy ownership or claims/admin role and a ready document."
       }
     },
     "/v1/claims/{id}/documents/{document}": {
@@ -1481,31 +4248,120 @@
         "summary": "GET /v1/claims/{id}/documents/{document}",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1527,7 +4383,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "getClaimsIdDocumentsDocument",
+        "tags": [
+          "claims"
+        ],
+        "description": "Uploads are policyholder-only and limited to supported evidence formats. Downloads require policy ownership or claims/admin role and a ready document."
       }
     },
     "/v1/claims/{id}/documents/{document}/retry": {
@@ -1535,31 +4396,120 @@
         "summary": "POST /v1/claims/{id}/documents/{document}/retry",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "202": {
-            "description": "Queued"
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "204": {
             "description": "No content"
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Forbidden",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Record missing"
+            "description": "Record missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Record missing",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "State or uniqueness conflict"
+            "description": "State or uniqueness conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "State or uniqueness conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid input",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1581,7 +4531,12 @@
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "operationId": "postClaimsIdDocumentsDocumentRetry",
+        "tags": [
+          "claims"
+        ],
+        "description": "Uploads are policyholder-only and limited to supported evidence formats. Downloads require policy ownership or claims/admin role and a ready document."
       }
     },
     "/v1/dashboard": {
@@ -1589,12 +4544,38 @@
         "summary": "Read role dashboard totals",
         "responses": {
           "200": {
-            "description": "Dashboard metrics"
+            "description": "Dashboard metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "getDashboard",
+        "tags": [
+          "dashboard"
+        ],
+        "description": "Requires an authenticated session. Role authorization and record ownership are enforced by the API."
       }
     },
     "/v1/endorsements/{id}/decision": {
@@ -1646,24 +4627,102 @@
         },
         "responses": {
           "200": {
-            "description": "Decision recorded; approved change applied"
+            "description": "Decision recorded; approved change applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           },
           "401": {
-            "description": "Sign in required"
+            "description": "Sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Sign in required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "Underwriter role required"
+            "description": "Underwriter role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Underwriter role required",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "404": {
-            "description": "Endorsement not found"
+            "description": "Endorsement not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Endorsement not found",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Endorsement already decided"
+            "description": "Endorsement already decided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Endorsement already decided",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Invalid decision or note"
+            "description": "Invalid decision or note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid decision or note",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "postEndorsementsIdDecision",
+        "tags": [
+          "endorsements"
+        ],
+        "description": "Endorsement requests are policy-scoped; decisions require the underwriter role."
       }
     },
     "/v1/integrations/payments/callback": {
@@ -1749,15 +4808,58 @@
             }
           },
           "401": {
-            "description": "Signature missing, invalid, or expired"
+            "description": "Signature missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Signature missing, invalid, or expired",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "409": {
-            "description": "Payment reference or amount conflict"
+            "description": "Payment reference or amount conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Payment reference or amount conflict",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           },
           "422": {
-            "description": "Malformed callback payload"
+            "description": "Malformed callback payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Malformed callback payload",
+                    "request_id": "synthetic-request-id"
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "operationId": "postIntegrationsPaymentsCallback",
+        "tags": [
+          "integrations"
+        ]
       }
     }
   }

@@ -1,6 +1,6 @@
 # Assessment matrix
 
-All 15 assessment sections are tracked against the original handbook with source/runtime evidence. This sprint locally verified separate least-privilege DB roles, refresh-token rotation and revocation, six role workspaces, 34-operation OpenAPI/Postman coverage, and retained encrypted restore evidence. Local API tests 7/7, Vitest 4/4, and role Playwright 6/6 pass. Final hosted CI has not yet run. External and broader accessibility/coverage gaps remain documented.
+All 15 assessment sections remain linked to original requirements and current evidence. This sprint verified six role workspaces, authentication lifecycle, actual least-privilege roles after additive migration 004, browser/API/Python coverage scopes, and 34-operation API documentation. Hosted run 46878700436 failed on fresh database grant ordering; correction is locally verified and a new hosted run is pending. See PROJECT_STATUS.md and docs/VERIFICATION.md.
 
 | Assessment | Requirement | Implementation | Verification | Evidence | Status |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ All 15 assessment sections are tracked against the original handbook with source
 | 03 Insurance database | Record setup/configuration steps and explain important design decisions in the project documentation. | README.md, docs/ARCHITECTURE.md, docs/OPERATIONS.md | Review instructions and design | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | The feature can be run and demonstrated from the documented setup instructions. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | The expected business behavior is enforced by the backend/service, not just simulated in the interface. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
-| 03 Insurance database | Relevant automated tests pass and test results are included in the submission. | db/, api/db.mjs, docs/VERIFICATION.md | Migrations 001–003 and persisted lifecycle | docs/VERIFICATION.md | IMPLEMENTED |
+| 03 Insurance database | Relevant automated tests pass and test results are included in the submission. | db/, api/db.mjs, docs/VERIFICATION.md | Migrations 001â€“003 and persisted lifecycle | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | The implementation handles invalid input and foreseeable failure conditions with useful, safe errors. | db/, api/db.mjs | Migration and persisted constraints | docs/VERIFICATION.md | IMPLEMENTED |
 | 03 Insurance database | The learner can explain the design, demonstrate the feature, and make a small requested change during review. | docs/DEMO.md | Live technical review | docs/VERIFICATION.md | PENDING |
 | 03 Insurance database | Source code committed to the project GitHub repository with meaningful commit history. | GitHub private repository with two commits | Inspect hosted Git history | docs/VERIFICATION.md | IMPLEMENTED |
@@ -416,17 +416,17 @@ All 15 assessment sections are tracked against the original handbook with source
 | 10. Evaluation and Scoring | 15 points | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Documentation and demonstration | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | 15 points | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 10. Evaluation and Scoring | Total: 100 points per assessment × 15 assessments = 1,500 points per project. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 10. Evaluation and Scoring | Total: 100 points per assessment Ã— 15 assessments = 1,500 points per project. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Suggested performance bands | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Score | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Interpretation | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 10. Evaluation and Scoring | 90–100% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 10. Evaluation and Scoring | 90â€“100% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Exceptional | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 10. Evaluation and Scoring | 80–89% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 10. Evaluation and Scoring | 80â€“89% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Strong | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 10. Evaluation and Scoring | 70–79% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 10. Evaluation and Scoring | 70â€“79% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Competent | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 10. Evaluation and Scoring | 60–69% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 10. Evaluation and Scoring | 60â€“69% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Needs improvement | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Below 60% | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 10. Evaluation and Scoring | Does not yet meet expectations | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
@@ -435,13 +435,13 @@ All 15 assessment sections are tracked against the original handbook with source
 | 11. Live Technical Review | The learner must distinguish completed features from mocks, stubs, and known limitations. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 11. Live Technical Review | The learner may use AI coding assistants if cohort policy permits, but remains responsible for correctness, security, licensing, and explaining every submitted component. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 11. Live Technical Review | Do not submit secrets, real patient records, real financial credentials, or personal data. Use synthetic data and sandbox services. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ I have completed all 15 assessments and can demonstrate each one. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ My repository contains meaningful commits and no secrets. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ My application can be installed and run using the documented steps. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ My automated tests pass and cover important success and failure cases. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ My API documentation and architecture diagrams match the implementation. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ My deployed application uses HTTPS and does not expose the database publicly. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PENDING |
-| 12. Learner Completion Checklist | ☐ I have documented limitations, assumptions, and third-party services that are mocked. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
-| 12. Learner Completion Checklist | ☐ I am prepared to explain and modify my implementation during a live review. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PENDING |
+| 12. Learner Completion Checklist | â˜ I have completed all 15 assessments and can demonstrate each one. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ My repository contains meaningful commits and no secrets. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ My application can be installed and run using the documented steps. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ My automated tests pass and cover important success and failure cases. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ My API documentation and architecture diagrams match the implementation. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ My deployed application uses HTTPS and does not expose the database publicly. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PENDING |
+| 12. Learner Completion Checklist | â˜ I have documented limitations, assumptions, and third-party services that are mocked. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
+| 12. Learner Completion Checklist | â˜ I am prepared to explain and modify my implementation during a live review. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PENDING |
 | 13. Assumptions and Responsible Use | This is an educational engineering assessment, not a certification of legal, financial, medical, or regulatory compliance. Use synthetic data and sandbox integrations. Do not process real payments, medical records, payroll, insurance claims, or identity documents. Any real-world deployment requires domain-specific security, privacy, legal, and compliance review. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 13. Assumptions and Responsible Use | A learner may choose an equivalent technology or hosting provider only with evaluator approval and a written explanation showing that all learning outcomes and acceptance criteria remain satisfied. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |

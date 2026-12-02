@@ -20,7 +20,16 @@ for(const [file,variable,prefix] of [
   for(const match of source.matchAll(re)) add(match[1],match[2],prefix);
 }
 const documented=new Set();
-for(const [route,operations] of Object.entries(spec.paths)) for(const method of Object.keys(operations)) documented.add(`${method} ${route}`);
+for(const [route,operations] of Object.entries(spec.paths)) for(const [method,operation] of Object.entries(operations)) {
+  documented.add(`${method} ${route}`);
+  assert.ok(operation.summary,`Missing summary: ${method} ${route}`);
+  assert.ok(operation.operationId,`Missing operationId: ${method} ${route}`);
+  assert.ok(operation.description,`Missing role/behavior description: ${method} ${route}`);
+  assert.ok(operation.responses&&Object.keys(operation.responses).length,`Missing responses: ${method} ${route}`);
+  assert.ok(Object.entries(operation.responses).some(([code,response])=>code.startsWith('4')&&response.content),`Missing documented error schema: ${method} ${route}`);
+  assert.ok(Object.entries(operation.responses).some(([code,response])=>code.startsWith('2')&&code!=='204'&&response.content),`Missing documented success schema: ${method} ${route}`);
+  if(operation.requestBody) assert.ok(operation.requestBody.content,`Missing request schema: ${method} ${route}`);
+}
 const postman=new Set();
 function visit(items=[]) { for(const item of items) {
   if(item.item) {visit(item.item);continue;}

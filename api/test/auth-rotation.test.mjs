@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 
 const api=request(process.env.TEST_BASE_URL||'http://localhost:3172/api');
 const cookies=result=>result.headers['set-cookie'].map(c=>c.split(';')[0]);
@@ -17,4 +20,13 @@ test('refresh rotates the refresh credential and rejects replay; logout revokes 
   await api.get('/v1/auth/me').set('Cookie',value(second,'ic_access')).expect(401);
   // Rotation invalidates the old access token because both tokens share a revoked session on logout.
   await api.get('/v1/auth/me').set('Cookie',access).expect(401);
+});
+
+test('expired JWT is rejected',async()=>{
+  const env=readFileSync(resolve(import.meta.dirname,'../../.env'),'utf8');
+  const secret=process.env.JWT_SECRET||env.match(/^JWT_SECRET=(.*)$/m)?.[1];
+  assert.ok(secret&&secret.length>=32,'sandbox JWT secret is configured');
+  const expired=jwt.sign({sid:'00000000-0000-4000-8000-000000000000',kind:'access'},secret,
+    {subject:'00000000-0000-4000-8000-000000000000',issuer:'insurecore',audience:'insurecore',expiresIn:-1});
+  await api.get('/v1/auth/me').set('Cookie','ic_access='+expired).expect(401);
 });

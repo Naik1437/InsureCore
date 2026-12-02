@@ -73,7 +73,7 @@ The clean eight-test browser run occurred after the previous rate-limit window e
 
 ## Unverified (reconciled 2026-12-02)
 
-Full negative validation/loading/error coverage for each form, comprehensive accessibility/visual review, production DB role separation, recovery against the app's live document queue, a live premium outage simulation, full OpenAPI/Postman endpoint reconciliation, enforced approval-controlled release, external deployment, and written evaluator approval for SeaweedFS remain outstanding. Encrypted isolated DB restore and isolated BullMQ stalled-job recovery are verified in Prompt 4 evidence files.
+Remaining after final functional sprint: broad form negative-state and accessibility coverage, FastAPI source coverage, exhaustive frontend control testing, hosted fresh-database CI confirmation, enforced reviewer approval, external deployment, and written evaluator approval for SeaweedFS. Prior encrypted 15-table restore and isolated BullMQ recovery remain verified.
 
 ## Prompt 4 hosted CI finding
 
@@ -81,11 +81,12 @@ Private repository: `https://github.com/Naik1437/InsureCore`. PR #1: `https://gi
 
 Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted branch protection returned HTTP 403 (GitHub Pro required for private repositories); environment reviewer protection returned HTTP 422 on the current plan. No branch protection or enforced release approvals are claimed; the repository remains private and no upgrade/public visibility change was made.
 
-## Final high-priority sprint (2026-12-02)
+## Final functional quality sprint (2026-12-02)
 
-- API suite: PASS, 7/7. Includes refresh rotation/replay and logout revocation, lifecycle, signature expiry/replay, ownership/RBAC, and worker processor cases. The route contract checker matched all 34 Express operations to OpenAPI and Postman.
-- Frontend: Vitest PASS, 4/4; role workspace Playwright PASS, 6/6 for policyholder, agent, underwriter, claims, finance, and administrator. Screenshots: `docs/evidence/final-sprint/`.
-- Live `GET /api/ready`: PASS; PostgreSQL, Redis, storage, premium, and analytics fulfilled.
-- SQL role probes: app DDL/audit/sequence changes denied; worker DDL/payment writes denied while document operations permitted; migrator schema operations permitted and role creation denied. Existing tables retained. Docker CLI was permission denied in this execution, so no containers were restarted.
-- Encrypted isolated restore remains verified against all 15 table counts and row checksums from prior evidence; no restore was repeated against the working DB.
-- Remaining: expanded accessibility/negative-form coverage, coverage reports, evaluator approval for SeaweedFS, private repository branch protection/reviewer enforcement, and external deployment.
+- Frontend role E2E: PASS, 6/6 after adding checks for console errors, failed requests, unexpected HTTP errors, workspace navigation, dialog focus/tab/cancel, notifications and logout. Invalid-login UI: PASS, 1/1 (HTTP 401 and safe message). Real-browser JS execution capture: PASS, 1/1; 1,320/2,579 functions (51.2%) executed across eight Next.js bundles during quote workflow; this is not source-mapped coverage. See `docs/FRONTEND_FUNCTIONAL_CHECKLIST.md` and screenshots under `docs/evidence/final-sprint/`.
+- API suite: PASS, 8/8 with Node built-in coverage and contract checks. Instrumented module results: lines 92.67%, branches 93.85%, functions 83.33%; API route modules are tested through live HTTP but are outside this instrumentation scope. Contract checker confirms 34/34 operations with operation IDs, behavior descriptions, request bodies and response/error schemas. OpenAPI JSON parses; live `/api/docs/` returns 200 and `/api/openapi.json` serves 34 operations.
+- Python: stdlib trace runner PASS, 5/5 Decimal engine tests; `engine.py` 100% and `rulesets.py` 92% line coverage. Existing FastAPI pytest evidence remains 8/8; FastAPI source coverage is not captured.
+- Security/database: expired JWT, tampering, refresh replay, logout, ownership/RBAC and document denials pass. Additive migration `004_runtime_role_grants.sql` applied; 15 base tables remain and migration ledger contains 004. Read-only app/worker/migrator permission probes all PASS. No database reset occurred.
+- Health: API ready with PostgreSQL, Redis, storage, premium and analytics fulfilled. API and migrator images alone were rebuilt; other services were left running.
+- Hosted Quality `46878700436` FAILED before tests because initial role bootstrap granted privileges on tables before migrations created them. The grants were moved into additive migration 004; local migration and role probes pass. Hosted fresh-database verification is pending the next push.
+- Governance: genuine tracking issues [#2](https://github.com/Naik1437/InsureCore/issues/2) (remaining frontend/accessibility/coverage) and [#3](https://github.com/Naik1437/InsureCore/issues/3) (fresh-database hosted verification). Branch/reviewer enforcement remains plan-limited; repository remains private.

@@ -1,0 +1,7 @@
+Coverage evidence captured 2026-12-02 (local synthetic environment)
+
+Frontend: Playwright Chromium CDP executed 2,579 functions in 8 Next.js bundles on policyholder quote workflow; 1,320 executed (51.2%). Bundle/function execution metric, not source-mapped coverage.
+
+API: Node 22 --experimental-test-coverage, 8 tests passed. Instrumented imported modules: 92.67% lines, 93.85% branches, 83.33% functions. Route/controller modules exercised through live HTTP tests are not included in this instrumented percentage.
+
+Python: stdlib trace runner, 5 unittest cases passed; engine.py 100% line coverage and rulesets.py 92%. This is the Decimal engine unit-test scope, not FastAPI service coverage.

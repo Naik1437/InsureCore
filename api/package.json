@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test && node ../scripts/check-api-contract.mjs"
+    "test": "node --test && node ../scripts/check-api-contract.mjs",
+    "test:coverage": "node --experimental-test-coverage --test && node ../scripts/check-api-contract.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.750.0",
