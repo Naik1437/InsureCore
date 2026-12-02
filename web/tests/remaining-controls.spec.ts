@@ -104,3 +104,26 @@ test('administrator retries a failed synthetic document and worker restores it',
   await expect(details.getByText('Ready',{exact:true})).toBeVisible({timeout:20000});
   await expect(details.getByRole('link',{name:'Download'})).toBeVisible();
 });
+
+test('claims status filters and remaining role forms enforce required fields and keyboard focus',async({page})=>{
+  await login(page,'claims'); await nav(page,'Claims');
+  for(const status of ['submitted','review','approved','rejected','appealed','settled']){
+    const response=page.waitForResponse(r=>r.url().includes('/v1/claims?')&&r.url().includes('status='+status)&&r.status()===200);
+    await page.getByLabel('Filter by status').selectOption(status); await response;
+  }
+  await logout(page); await login(page,'policyholder'); await nav(page,'Claims');
+  await page.getByRole('button',{name:'Submit claim'}).click();
+  let dialog=page.getByRole('dialog'), form=dialog.locator('form');
+  await expect(form.evaluate(f=>(f as HTMLFormElement).checkValidity())).resolves.toBe(false);
+  await page.keyboard.press('Tab'); await expect(dialog.locator(':focus')).toHaveCount(1);
+  await dialog.getByRole('button',{name:'Cancel'}).click();
+  await logout(page); await login(page,'agent'); await nav(page,'Quotes');
+  await page.getByRole('button',{name:'Request quote'}).click(); dialog=page.getByRole('dialog'); form=dialog.locator('form');
+  await expect(form.evaluate(f=>(f as HTMLFormElement).checkValidity())).resolves.toBe(false);
+  await page.keyboard.press('Tab'); await expect(dialog.locator(':focus')).toHaveCount(1);
+  await dialog.getByRole('button',{name:'Cancel'}).click();
+  await logout(page); await login(page,'admin'); await nav(page,'Policyholders');
+  await page.getByRole('button',{name:'Add policyholder'}).click(); dialog=page.getByRole('dialog'); form=dialog.locator('form');
+  await expect(form.evaluate(f=>(f as HTMLFormElement).checkValidity())).resolves.toBe(false);
+  await page.keyboard.press('Tab'); await expect(dialog.locator(':focus')).toHaveCount(1);
+});

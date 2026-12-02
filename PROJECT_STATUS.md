@@ -4,10 +4,10 @@ All 15 assessment entries are tracked below against the original handbook and ma
 
 | # | Assessment | Status | Evidence or remaining work |
 |---|---|---|---|
-| 01 | Insurance frontend | PARTIAL | Six role E2E cases pass with navigation, dialog open/cancel/focus/tab, notifications, logout, browser console/network and HTTP-error checks; invalid-login and browser JS coverage tests pass. Full control/form/accessibility inventory: docs/FRONTEND_FUNCTIONAL_CHECKLIST.md. |
+| 01 | Insurance frontend | PARTIAL | 27/27 reusable control classes now exercised across accumulated targeted browser evidence; latest tests cover every claims status filter and required-field/focus behavior in quote, claim and customer forms. Full combination coverage remains incomplete. See docs/FRONTEND_FUNCTIONAL_CHECKLIST.md. |
 | 02 | Insurance backend APIs | IMPLEMENTED | Quotes, issuance, renewal, structured endorsement approval, claim lifecycle and signed payout callback exercised by API integration tests. |
 | 03 | Insurance database | IMPLEMENTED | Migrations 001â€“004 applied additively; 15 tables preserved. Constraints, indexes, endorsement state, callback dedupe and runtime role grants verified. |
-| 04 | Insurance access security | PARTIAL | Live SQL probes confirm app DDL/audit/sequence changes and worker payment writes/DDL are denied; migrator schema operations succeed but role creation is denied. JWT expiry/tampering, refresh rotation/replay, logout, six-role boundaries, ownership and document denials pass. Identity is synthetic; expanded authorization coverage remains. |
+| 04 | Insurance access security | PARTIAL | Prior JWT expiry/tampering, refresh rotation/replay, logout, six-role boundaries, cross-customer policy 404, unauthorized document denials and DB least-privilege probes remain valid. New live API test confirms admin and finance cannot underwrite (403) and malformed quote input returns safe 422. Further role/action combinations remain. |
 | 05 | Python premium and eligibility engine | IMPLEMENTED | File-backed rule versions 2026.1/2026.2 configure risk multipliers and excluded perils; product base rates remain database-configurable. Unsupported versions reject; Decimal rounding/bounds/expiry/exclusion tests pass 8/8. Live 2026.2 result: 3500.01, multiplier 1.40. |
 | 06 | FastAPI claims analytics | IMPLEMENTED | Time window, volumes, review timing and high-value indicator in source; service healthy. |
 | 07 | Claims workflow engine | IMPLEMENTED | Full persisted synthetic lifecycle passed, including evidence gate, appeal/review states, payment idempotency and signed payout finalization. |
@@ -22,7 +22,7 @@ All 15 assessment entries are tracked below against the original handbook and ma
 
 Marks estimate: conservative engineering estimate only; no evaluator score is claimed.
 
-Current conservative engineering estimate (not evaluator score): A01 74, A02 88, A03 88, A04 82, A05 90, A06 82, A07 88, A08 82, A09 80, A10 60, A11 65, A12 83, A13 86, A14 65, A15 78 = **1191/1500 (79.4%)**. The 90% target is not met; broad functionality/accessibility, hosted verification and external requirements remain.
+Current conservative engineering estimate (not evaluator score): A01 78, A02 88, A03 88, A04 86, A05 90, A06 82, A07 88, A08 82, A09 80, A10 60, A11 65, A12 83, A13 86, A14 65, A15 78 = **1199/1500 (79.9%)**. The 90% target is not met; broad combination coverage, hosted verification and external requirements remain.
 
 Recording readiness: **ready** on the local synthetic-data application. External deployment readiness: **not ready** pending hosted fresh-database CI, broader security/accessibility evidence, evaluator approval for SeaweedFS, and deployment-specific review.
 
