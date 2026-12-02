@@ -1,6 +1,6 @@
 # Project status
 
-All 15 assessment entries are tracked below against the original handbook and matrix. Local verification was performed 2026-12-02. Repository remains private; no external deployment or paid resource was created.
+All 15 assessment entries are tracked below against the original handbook and matrix. Local verification was performed 2026-12-02. Repository remains private; PR #1 is merged. No external deployment or paid resource was created.
 
 | # | Assessment | Status | Evidence or remaining work |
 |---|---|---|---|
@@ -14,12 +14,14 @@ All 15 assessment entries are tracked below against the original handbook and ma
 | 08 | Insurance integrations | IMPLEMENTED | Rotated SeaweedFS S3 credential verified (both old key parts rejected); signed/deduplicated payout callback including failed payout recovery; 23 SMS records to synthetic destinations and 23 Mailpit captures. Identity remains a synthetic mock. |
 | 09 | Docker insurance stack | IMPLEMENTED | Ten local containers (nine core services plus Mailpit) running; API readiness and service health verified. SeaweedFS provides private S3-compatible storage. |
 | 10 | Git change governance | PARTIAL | Private repository, CODEOWNERS, issue/PR templates; PR #1 merged as 6ca9f21 after hosted checks passed. Branch protection was rejected with HTTP 403 because this plan requires GitHub Pro for private repositories. |
-| 11 | Insurance CI/CD | PARTIAL | Quality runs 46858392605 and 46858377614 and migration policy run 46858392701 passed on PR head 1af286b. Post-merge main quality run 46859112877 was in progress at last check. Required reviewer protection is unavailable on this plan (HTTP 422). |
-| 12 | Claims and policy testing | PARTIAL | API 4/4 (including lifecycle and fail-closed premium outage), Python 8/8, Vitest 2/2 and Playwright 8/8 pass. Broader accessibility/coverage evidence and direct cross-role API rejection remain. |
+| 11 | Insurance CI/CD | PARTIAL | PR quality runs 46858392605 and 46858377614 and migration policy 46858392701 passed. Post-merge main quality run 46859499852 passed on commit 489de16. Required reviewer protection is unavailable on this plan (HTTP 422). |
+| 12 | Claims and policy testing | PARTIAL | Hosted quality passed: Python 8/8, Vitest 2/2, API 4/4, Playwright 8/8. Broader accessibility/coverage evidence and direct cross-role API rejection remain. |
 | 13 | Insurance API documentation | IMPLEMENTED | Swagger and Postman artifacts plus `docs/INTEGRATIONS.md` describe endorsements, callback signature/replay contract, S3 and SMS sandbox. Runtime callback contract passed. |
 | 14 | Insurance deployment | PARTIAL | Reverse proxy and HTTPS overlay exist. Encrypted isolated restore verified 15 public tables with matching row counts and row-set checksums; external domain/monitoring/deployment remain pending. |
 | 15 | Insurance incident simulation | PARTIAL | Encrypted isolated restore matched all 15 table counts/checksums. Isolated BullMQ worker interruption recovered its job and reused the duplicate job ID. Live document queue outage remains untested. |
 
 Marks estimate: retain the independent audit baseline of **1010/1500 (67.3%)** pending evaluator rescoring. This session added verified recovery evidence and a focused premium outage test; it does not claim evaluator-awarded marks.
+
+Recording readiness: **ready** on the local synthetic-data application. External deployment readiness: **not ready** pending least-privilege DB roles, broader security/accessibility evidence, evaluator approval for SeaweedFS, and deployment-specific review.
 
 See [verification](docs/VERIFICATION.md) for executed checks.
