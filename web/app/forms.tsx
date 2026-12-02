@@ -1,11 +1,12 @@
 'use client';
-import {useState,type FormEvent} from 'react';
+import {useId,useState,type FormEvent} from 'react';
 import {X} from 'lucide-react';
 import {z} from 'zod';
 
 export type Field={name:string;label:string;type?:string;value?:string;options?:{value:string;label:string}[];hint?:string;required?:boolean};
 export type Action={title:string;fields:Field[];run:(values:Record<string,string>,form:FormData)=>Promise<unknown>;help?:string;key?:string};
 export function ActionDialog({action,close,done}:{action:Action;close:()=>void;done:()=>void}){
+  const headingId=useId();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -19,8 +20,8 @@ export function ActionDialog({action,close,done}:{action:Action;close:()=>void;d
     catch(e){setError((e as Error).message)}
     finally{setBusy(false)}
   }
-  return <dialog className="dialog" ref={element=>{if(element&&!element.open)element.showModal()}} onCancel={event=>{event.preventDefault();if(!busy)close()}}>
-    <div className="dialog-head"><h2>{action.title}</h2><button aria-label="Close dialog" className="icon-button" onClick={close} disabled={busy}><X size={20}/></button></div>
+  return <dialog aria-labelledby={headingId} aria-busy={busy} className="dialog" ref={element=>{if(element&&!element.open)element.showModal()}} onCancel={event=>{event.preventDefault();if(!busy)close()}}>
+    <div className="dialog-head"><h2 id={headingId}>{action.title}</h2><button type="button" aria-label="Close dialog" className="icon-button" onClick={close} disabled={busy}><X size={20}/></button></div>
     {action.help&&<p className="muted">{action.help}</p>}
     <form onSubmit={submit} className="form">
       {action.fields.map(field=><label key={field.name}>{field.label}
@@ -30,7 +31,7 @@ export function ActionDialog({action,close,done}:{action:Action;close:()=>void;d
         {field.hint&&<small className="muted">{field.hint}</small>}
       </label>)}
       {error&&<p role="alert" className="error">{error}</p>}
-      <div className="dialog-actions"><button type="button" className="secondary" disabled={busy} onClick={close}>Cancel</button><button className="primary" disabled={busy}>{busy?'Saving…':action.title}</button></div>
+      <div className="dialog-actions"><button type="button" className="secondary" disabled={busy} onClick={close}>Cancel</button><button className="primary" disabled={busy}>{busy?<span role="status" aria-live="polite">Saving…</span>:action.title}</button></div>
     </form>
   </dialog>
 }

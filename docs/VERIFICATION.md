@@ -46,6 +46,14 @@ The first API test invocation used its container-local default URL and failed wi
 
 Migration records in PostgreSQL: `001.sql`, `002_email_delivery.sql`, and `003_integrations_and_endorsements.sql`. Live database queries showed 10 signed provider events and 5 endorsement records after the lifecycle tests. All migrations, the API lifecycle, the evidence upload path, Mailpit and SMS records were observed against the live local database/services.
 
+## Final implementation sprint (2026-12-02)
+
+- Python rule service tests: 8/8 passed in a disposable container with the updated source mounted read-only. Decimal engine tests: 5/5 passed, including 10,000 asserted calculations. Rebuilt only the premium service; it is healthy and live `/rate` for version `2026.2` returned premium `3500.01`, multiplier `1.40`. Existing product `base_rate` remains the core configurable rate; rule JSON configures supported versions, risk factors and exclusions.
+- Frontend Vitest: 4/4 passed, including oversized input rejection, accessible dialog naming, and loading/disabled controls. API tests: 6/6 passed against the live app, including actual document processor validation/idempotency and prior lifecycle authorization/financial cases.
+- Actual worker drill: production `evidenceProcessor` ran against isolated Redis; worker interruption recovered, a synthetic object-store failure retried once, only one ready transition occurred, and duplicate job ID was reused. Disposable queue/container were removed. See [worker drill](evidence/worker-recovery-2026-12-02.md).
+- Existing encrypted restore evidence remains 15/15 table counts and row-set checksums; scripts use `age` and require an independently protected identity/recipient.
+- Final local check: home HTTP 200; API readiness `ready` with PostgreSQL, Redis, storage, premium and analytics fulfilled; all ten project services were running. External DB roles, full form/accessibility review, complete OpenAPI/Postman reconciliation and evaluator/deployment limitations remain. Previous hosted CI predates this sprint; the combined implementation push triggers one final workflow.
+
 ## Prompt 2 browser verification (2026-12-02)
 
 | Check | Result |

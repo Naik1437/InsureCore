@@ -9,6 +9,9 @@ def test_premium_and_rule_version():
     assert client.post("/rate", json=payload).json()["premium"] == "3375.01"
     assert client.post("/rate", json={**payload, "version": "unknown"}).status_code == 422
     assert client.post("/rate", json={**payload, "value": "500"}).status_code == 422
+    newer = client.post("/rate", json={**payload, "version": "2026.2"}).json()
+    assert newer["version"] == "2026.2" and newer["multiplier"] == "1.40"
+    assert newer["premium"] == "3500.01"
 
 def test_expiry_exclusion_and_exact_payable():
     client = TestClient(rating)
@@ -18,6 +21,8 @@ def test_expiry_exclusion_and_exact_payable():
     assert client.post("/eligibility", json=payload).json()["payable"] == "3500.09"
     assert client.post("/eligibility", json={**payload, "incident_on": "2021-01-01"}).status_code == 422
     assert client.post("/eligibility", json={**payload, "peril": "war"}).status_code == 422
+    assert client.post("/eligibility", json={**payload, "peril": "wear", "exclusions": []}).status_code == 422
+    assert client.post("/eligibility", json={**payload, "version": "2099.1"}).status_code == 422
 
 def test_analytics():
     client = TestClient(analytics)

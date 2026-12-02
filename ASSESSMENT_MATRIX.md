@@ -1,6 +1,6 @@
 # Assessment matrix
 
-All 15 assessment sections are tracked against the original handbook with source/runtime evidence. A genuine encrypted restore matched row counts and checksums for 15 tables; an isolated BullMQ recovery/de-duplication drill passed. PR #1 merged after successful hosted quality and migration-policy checks. Post-merge main quality runs 46859499852 and 46860383847 passed (Python 8, Vitest 2, API 4, Playwright 8). Remaining evaluator, security, API documentation and deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md.
+All 15 assessment sections are tracked against the original handbook with source/runtime evidence. This sprint locally verified versioned premium rules, focused frontend and API-worker tests, and retained the prior encrypted restore evidence. Previous hosted main quality runs 46859499852/46860383847 passed before these changes; final sprint changes will be pushed together for one CI run. Remaining security, API documentation and external deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md.
 
 | Assessment | Requirement | Implementation | Verification | Evidence | Status |
 |---|---|---|---|---|---|
