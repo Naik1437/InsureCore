@@ -36,6 +36,14 @@
 
 The first API test invocation used its container-local default URL and failed with connection refused; rerunning with the compose proxy URL passed. The initial SeaweedFS health probe hit the S3 root (403 without a bucket), so the final setup uses `mini` mode and a master cluster-status probe. An initial SMS SQL ambiguity was isolated and fixed before delivery verification. The original npm advisories were resolved with compatible locked upgrades; both final audits report zero vulnerabilities.
 
+## Final Prompt 4 checks (2026-12-02)
+
+- Live home route returned HTTP 200. `GET /api/ready` returned `ready` with PostgreSQL, Redis, storage, premium, and analytics all fulfilled. All ten compose services remained running; no project service was restarted during this verification.
+- Hosted Python dependency installation, Python tests, and `pip-audit` passed in prior run 46855916354; migration policy passed in runs 46855916496 and 46856827315. Quality runs 46855916354 and 46856827253 failed at the API lifecycle callback test because the test and container used different HMAC secrets. The workflow was corrected to inject one synthetic CI-only value into stack startup and test process; quality run 46856814030 was still in progress at last check. No merge or release tag was made while quality remained pending.
+- Isolated encrypted restore: AES-256-GCM-authenticated temporary dump restored successfully to a disposable PostgreSQL 16 container; all 15 table row counts and sorted-row checksums matched. Evidence and counts: [restore drill](evidence/restore-drill-2026-12-02.md).
+- Isolated BullMQ worker interruption: an active synthetic job recovered after the worker was killed; replacement processed once and duplicate `jobId` submission reused the existing job. Evidence: [worker drill](evidence/worker-recovery-2026-12-02.md). This does not assert exactly-once side effects for external systems.
+- Still outstanding: production least-privilege database role split, worker outage test against the app's real document queue, separate premium-service outage test, focused accessibility/coverage evidence, and full OpenAPI/Postman endpoint reconciliation. Branch protection and required review are unavailable on the current private-repository plan; repository privacy is unchanged. SeaweedFS substitution still requires evaluator approval.
+
 Migration records in PostgreSQL: `001.sql`, `002_email_delivery.sql`, and `003_integrations_and_endorsements.sql`. Live database queries showed 10 signed provider events and 5 endorsement records after the lifecycle tests. All migrations, the API lifecycle, the evidence upload path, Mailpit and SMS records were observed against the live local database/services.
 
 ## Prompt 2 browser verification (2026-12-02)

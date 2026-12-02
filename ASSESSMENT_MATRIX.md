@@ -1,6 +1,6 @@
 # Assessment matrix
 
-All 15 assessment sections were compared with the original handbook and reviewed against local source/runtime evidence. Prompt 1 local implementation is verified for the completed backend, sandbox and dependency items; status gaps that require hosted review, evaluator approval, deployment, or Prompt 2 browser/visual evidence remain explicit below and in docs/VERIFICATION.md.
+All 15 assessment sections are tracked against the original handbook with source/runtime evidence. A genuine encrypted restore matched row counts and checksums for 15 tables; an isolated BullMQ recovery/de-duplication drill passed. Current hosted quality and migration-policy status, evaluator approval, security and deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md. Quality run 46856814030 was still running at last check.
 
 | Assessment | Requirement | Implementation | Verification | Evidence | Status |
 |---|---|---|---|---|---|
