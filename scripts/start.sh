@@ -5,6 +5,9 @@ if [ ! -f .env ]; then
   umask 077
   webhook_secret=${PAYMENT_WEBHOOK_SECRET:-$(openssl rand -hex 32)}
   sed -e "s/replace_with_random_alphanumeric_secret/$(openssl rand -hex 32)/" \
+      -e "s/replace_with_random_app_db_secret/$(openssl rand -hex 32)/" \
+      -e "s/replace_with_random_migrator_db_secret/$(openssl rand -hex 32)/" \
+      -e "s/replace_with_random_worker_db_secret/$(openssl rand -hex 32)/" \
       -e "s/replace_with_independent_random_secret_32_characters_minimum/$(openssl rand -hex 32)/" \
       -e "s/replace_with_another_random_secret_32_characters_minimum/$(openssl rand -hex 32)/" \
       -e "s/replace_with_random_alphanumeric_storage_secret/$(openssl rand -hex 32)/" \

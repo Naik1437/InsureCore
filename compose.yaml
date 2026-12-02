@@ -4,7 +4,7 @@ x-api: &api
     context: .
     dockerfile: api/Dockerfile
   environment:
-    DATABASE_URL: postgresql://insurecore:${POSTGRES_PASSWORD:?required}@db:5432/insurecore
+    DATABASE_URL: postgresql://insurecore_app:${POSTGRES_APP_PASSWORD:?required}@db:5432/insurecore
     PREMIUM_URL: http://premium:8000
     ANALYTICS_URL: http://analytics:8000
     S3_ENDPOINT: http://storage:9000
@@ -32,6 +32,19 @@ services:
       interval: 4s
       timeout: 3s
       retries: 20
+  db-roles:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      APP_DB_PASSWORD: ${POSTGRES_APP_PASSWORD:?required}
+      MIGRATOR_DB_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?required}
+      WORKER_DB_PASSWORD: ${POSTGRES_WORKER_PASSWORD:?required}
+      ROLE_BOOTSTRAP_REVISION: "1"
+    volumes: [./scripts/bootstrap_roles.psql:/bootstrap_roles.psql:ro]
+    entrypoint: ["/bin/sh","-ec","until pg_isready -h db -U insurecore -d insurecore; do sleep 2; done; PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -X -v ON_ERROR_STOP=1 -h db -U insurecore -d insurecore -v app_password=\"$${APP_DB_PASSWORD}\" -v migrator_password=\"$${MIGRATOR_DB_PASSWORD}\" -v worker_password=\"$${WORKER_DB_PASSWORD}\" -f /bootstrap_roles.psql"]
+    depends_on:
+      db: {condition: service_healthy}
   redis:
     image: redis:7-alpine
     command: ["redis-server","--appendonly","yes","--maxmemory-policy","noeviction"]
@@ -73,9 +86,11 @@ services:
     healthcheck: *python-health
   migrate:
     <<: *api
+    environment:
+      DATABASE_URL: postgresql://insurecore_migrator:${POSTGRES_MIGRATOR_PASSWORD:?required}@db:5432/insurecore
     command: ["node","migrate.mjs"]
     depends_on:
-      db: {condition: service_healthy}
+      db-roles: {condition: service_completed_successfully}
   api:
     <<: *api
     depends_on:
@@ -91,6 +106,14 @@ services:
       retries: 20
   worker:
     <<: *api
+    environment:
+      DATABASE_URL: postgresql://insurecore_worker:${POSTGRES_WORKER_PASSWORD:?required}@db:5432/insurecore
+      S3_ENDPOINT: http://storage:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?required}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?required}
+      S3_BUCKET: ${S3_BUCKET:-insurecore-evidence}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMS_SANDBOX_FAIL_ATTEMPTS: ${SMS_SANDBOX_FAIL_ATTEMPTS:-0}
     command: ["node","worker.mjs"]
     depends_on:
       api: {condition: service_healthy}

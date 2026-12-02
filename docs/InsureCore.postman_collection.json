@@ -19,6 +19,10 @@
     {
       "key": "settlementKey",
       "value": ""
+    },
+    {
+      "key": "webhookSecret",
+      "value": ""
     }
   ],
   "item": [
@@ -381,6 +385,112 @@
         "method": "GET",
         "url": "{{base}}/v1/dashboard"
       }
+    },
+    {
+      "name": "POST /v1/endorsements/{id}/decision",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"decision\":\"approved\",\"note\":\"Synthetic change reviewed\"}"
+        },
+        "url": "{{base}}/v1/endorsements/{{id}}/decision",
+        "description": "Requires underwriter session. Expected 200; wrong role returns 403 and repeated decisions return 409."
+      }
+    },
+    {
+      "name": "POST /v1/integrations/payments/callback (signed sandbox example)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Payment-Timestamp",
+            "value": "{{callbackTimestamp}}"
+          },
+          {
+            "key": "X-Payment-Signature",
+            "value": "{{callbackSignature}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\":\"11111111-2222-4333-8444-555555555555\",\"reference\":\"SIM-12345678\",\"amount\":\"2000.20\",\"status\":\"succeeded\"}"
+        },
+        "url": "{{base}}/v1/integrations/payments/callback"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const secret = pm.collectionVariables.get('webhookSecret');",
+              "if (!secret) throw new Error('Set a synthetic webhookSecret in the local Postman environment');",
+              "const timestamp = String(Date.now());",
+              "const signature = CryptoJS.HmacSHA256(`${timestamp}.${pm.request.body.raw}`, secret).toString(CryptoJS.enc.Hex);",
+              "pm.variables.set('callbackTimestamp', timestamp);",
+              "pm.variables.set('callbackSignature', signature);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('callback accepted', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('response indicates deduplication state', () => pm.expect(pm.response.json()).to.have.property('duplicate'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /v1/integrations/payments/callback (invalid signature)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Payment-Timestamp",
+            "value": "{{callbackTimestamp}}"
+          },
+          {
+            "key": "X-Payment-Signature",
+            "value": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\":\"11111111-2222-4333-8444-555555555555\",\"reference\":\"SIM-12345678\",\"amount\":\"2000.20\",\"status\":\"succeeded\"}"
+        },
+        "url": "{{base}}/v1/integrations/payments/callback",
+        "description": "Negative example: invalid HMAC signature returns 401."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('invalid signature rejected', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

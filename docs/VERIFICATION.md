@@ -80,3 +80,12 @@ Full negative validation/loading/error coverage for each form, comprehensive acc
 Private repository: `https://github.com/Naik1437/InsureCore`. PR #1: `https://github.com/Naik1437/InsureCore/pull/1`. Migration policy passed in runs `46844892275` and `46846238812`. Quality run `46844855968` found pytest 8.3.5 and Starlette 0.46.2 advisories. After upgrading, run `46845694458` found one remaining Starlette advisory; Starlette is now 1.3.1. Run `46846238820` passed pip-audit, pytest, npm audits, Vitest and stack build, then failed because an ownership test reused the same fixture account. The test now provisions a second synthetic account and passed locally (API 3/3); the next PR check is pending. CI now restarts only its ephemeral API service between API and browser suites to reset in-memory login limits; production's 15-per-minute limit is unchanged.
 
 Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted branch protection returned HTTP 403 (GitHub Pro required for private repositories); environment reviewer protection returned HTTP 422 on the current plan. No branch protection or enforced release approvals are claimed; the repository remains private and no upgrade/public visibility change was made.
+
+## Final high-priority sprint (2026-12-02)
+
+- API suite: PASS, 7/7. Includes refresh rotation/replay and logout revocation, lifecycle, signature expiry/replay, ownership/RBAC, and worker processor cases. The route contract checker matched all 34 Express operations to OpenAPI and Postman.
+- Frontend: Vitest PASS, 4/4; role workspace Playwright PASS, 6/6 for policyholder, agent, underwriter, claims, finance, and administrator. Screenshots: `docs/evidence/final-sprint/`.
+- Live `GET /api/ready`: PASS; PostgreSQL, Redis, storage, premium, and analytics fulfilled.
+- SQL role probes: app DDL/audit/sequence changes denied; worker DDL/payment writes denied while document operations permitted; migrator schema operations permitted and role creation denied. Existing tables retained. Docker CLI was permission denied in this execution, so no containers were restarted.
+- Encrypted isolated restore remains verified against all 15 table counts and row checksums from prior evidence; no restore was repeated against the working DB.
+- Remaining: expanded accessibility/negative-form coverage, coverage reports, evaluator approval for SeaweedFS, private repository branch protection/reviewer enforcement, and external deployment.

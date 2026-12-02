@@ -1,6 +1,6 @@
 # Assessment matrix
 
-All 15 assessment sections are tracked against the original handbook with source/runtime evidence. This sprint locally verified versioned premium rules, focused frontend and API-worker tests, and retained the prior encrypted restore evidence. Previous hosted main quality runs 46859499852/46860383847 passed before these changes; final sprint changes will be pushed together for one CI run. Remaining security, API documentation and external deployment gaps are recorded in PROJECT_STATUS.md and docs/VERIFICATION.md.
+All 15 assessment sections are tracked against the original handbook with source/runtime evidence. This sprint locally verified separate least-privilege DB roles, refresh-token rotation and revocation, six role workspaces, 34-operation OpenAPI/Postman coverage, and retained encrypted restore evidence. Local API tests 7/7, Vitest 4/4, and role Playwright 6/6 pass. Final hosted CI has not yet run. External and broader accessibility/coverage gaps remain documented.
 
 | Assessment | Requirement | Implementation | Verification | Evidence | Status |
 |---|---|---|---|---|---|

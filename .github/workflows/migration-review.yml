@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'db/**'
+      - 'scripts/bootstrap_roles.psql'
       - 'scripts/check_migrations.py'
       - '.github/CODEOWNERS'
       - '.github/workflows/migration-review.yml'

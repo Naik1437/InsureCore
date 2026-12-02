@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
 import {createHmac} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import request from 'supertest';
+
+if(!process.env.PAYMENT_WEBHOOK_SECRET) {
+  const env=readFileSync(resolve(import.meta.dirname,'../../.env'),'utf8');
+  process.env.PAYMENT_WEBHOOK_SECRET=env.match(/^PAYMENT_WEBHOOK_SECRET=(.*)$/m)?.[1];
+}
 
 const target=process.env.TEST_BASE_URL||'http://localhost:3172/api';
 const guest=request(target);

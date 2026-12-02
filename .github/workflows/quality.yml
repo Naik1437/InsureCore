@@ -24,6 +24,11 @@ jobs:
       - run: sh scripts/start.sh
         env:
           PAYMENT_WEBHOOK_SECRET: ci-only-synthetic-payment-webhook-secret-32-chars
+      - name: Verify least-privilege database roles
+        run: |
+          docker compose exec -T api node db-role-probe.mjs app
+          docker compose exec -T worker node db-role-probe.mjs worker
+          docker compose run --rm --no-deps --entrypoint node migrate db-role-probe.mjs migrator
       - run: npm --prefix api test
         env:
           PAYMENT_WEBHOOK_SECRET: ci-only-synthetic-payment-webhook-secret-32-chars
