@@ -179,3 +179,12 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 | Mailpit API inside its container | 187 captured messages. |
 | Anonymous S3 access from the Compose network | bucket list 403, object get 403. |
 | Not claimed | No third-party payment or SMS sandbox is used: both need account credentials. No live SMS retry occurred in this data set (0 notifications retried); no automated test exercises SMS retry. `SMS_SANDBOX_FAIL_ATTEMPTS` exists for a manual rehearsal, which was not run here. |
+
+## Local technical closure (2026-12-03)
+
+| Check | Result |
+|---|---|
+| `sh scripts/test-sms-retry.sh` | **PASS** (`docs/evidence/sms-retry-2026-12-03.txt`). The worker was recreated with `SMS_SANDBOX_FAIL_ATTEMPTS=2`: 2 failed attempts, then delivery; exactly 1 delivery record, to a `sandbox:` destination. The worker was restored to `0` and confirmed with `printenv`. To compress the minute-scale backoff, the fixture moves `sms_next_attempt_at` forward. The first run's PASS/FAIL check misread a psql boolean; that was corrected and the test rerun. |
+| `node scripts/validate-live-contracts.mjs` (new) | **19/19 live responses match OpenAPI**: dashboard for 6 roles, analytics for 3, plus lists, detail, audit, notifications and alerts. No sensitive fields appear. The first run found 4 genuine schema errors in my earlier schemas (nullable renewal `quote_id`, bigint ids as strings, policies have no `status`); these were fixed. |
+| Response guard (`api/redact.mjs` `responseGuard`) | Unit test 5/5. After the API rebuild: lifecycle, auth rotation and security boundaries **4/4 passed**; live contract check passed. The incident drill rerun was blocked by the login rate limit (429, working as designed); the drill was not re-executed. |
+| axe-core (`@axe-core/playwright`, installed) on 6 portals | **Not clean**. Runs reported `document-title` (serious) on different pages each time (admin Quotes; then policyholder Claims and agent Products), which points to a transient empty title during client-side navigation. Per-section `generateMetadata` titles were added and `web` rebuilt, but the violation persists intermittently. Unresolved. No other axe rule violations were reported in these runs. |

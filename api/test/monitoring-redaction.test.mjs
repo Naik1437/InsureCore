@@ -47,3 +47,16 @@ test('authorization denial spike raises an alert at the threshold',async t=>{
   assert.ok(lines.some(line=>line.includes('authorization_denial_spike')));
   assert.match(metricsText(),/insurecore_forbidden_total \d+/);
 });
+
+test('API response guard strips stored credential fields but keeps business data',async()=>{
+  const {stripSensitive,responseGuard}=await import('../redact.mjs');
+  const row={id:'u1',name:'Synthetic Holder',email:'holder@insurecore.test',password_hash:'$2b$12$x',
+    sessions:[{id:'s1',digest:'abc'}],sms:{destination:'sandbox:1',provider_reference:'SMS-1'},created_at:new Date(0)};
+  assert.deepEqual(stripSensitive(row),{id:'u1',name:'Synthetic Holder',email:'holder@insurecore.test',
+    sessions:[{id:'s1'}],sms:{provider_reference:'SMS-1'},created_at:new Date(0)});
+  let sent;
+  const res={json:body=>{sent=body;return res;}};
+  responseGuard({},res,()=>{});
+  res.json({items:[{id:1,identity_reference:'SYN-ABCD'}]});
+  assert.deepEqual(sent,{items:[{id:1}]});
+});

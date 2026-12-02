@@ -15,7 +15,7 @@ import {documents} from './documents.mjs';
 import {pool,Problem,service} from './db.mjs';
 import {ensureBucket,queue} from './storage.mjs';
 import {applyPaymentCallback,verifyPaymentCallback} from './payment-sandbox.mjs';
-import {log} from './redact.mjs';
+import {log,responseGuard} from './redact.mjs';
 import {evaluateAlerts,metricsText,record} from './monitoring.mjs';
 
 export const app=express();
@@ -54,6 +54,7 @@ app.get('/metrics',async(req,res)=>{
 const spec=JSON.parse(readFileSync(new URL('./openapi.json',import.meta.url),'utf8'));
 app.get('/openapi.json',(_req,res)=>res.json(spec));
 app.use('/docs',swagger.serve,swagger.setup(spec));
+app.use('/v1',responseGuard);
 app.use('/v1',rateLimit({limit:300,windowMs:60000}),express.json({limit:'64kb',verify:(req,_res,buffer)=>{req.rawBody=Buffer.from(buffer);}}),(req,res,next)=>{
   res.set('Cache-Control','no-store');
   const origin=req.get('origin');

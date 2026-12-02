@@ -27,3 +27,18 @@ export function log(level,entry) {
   const line=JSON.stringify(redact(entry));
   (level==='error'?console.error:console.info)(line);
 }
+
+// Response defence in depth: stored credential/identity columns must never leave the API, even if a
+// future query uses SELECT *. Legitimate business fields (names, own email on /auth/me) are kept.
+const NEVER_RETURN=new Set(['password_hash','password','digest','identity_reference','destination','refresh_token']);
+export function stripSensitive(input,depth=0) {
+  if(depth>8||input===null||typeof input!=='object'||input instanceof Date) return input;
+  if(Array.isArray(input)) return input.map(item=>stripSensitive(item,depth+1));
+  return Object.fromEntries(Object.entries(input).filter(([key])=>!NEVER_RETURN.has(key))
+    .map(([key,value])=>[key,stripSensitive(value,depth+1)]));
+}
+export function responseGuard(_req,res,next) {
+  const json=res.json.bind(res);
+  res.json=body=>json(stripSensitive(body));
+  next();
+}

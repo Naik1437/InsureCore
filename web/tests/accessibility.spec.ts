@@ -1,4 +1,9 @@
 import {test,expect,type Page} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+async function axe(page:Page,label:string){
+  const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(violations.map(v=>`${v.id} (${v.impact}) ${v.nodes.length}x: ${v.nodes[0]?.target.join(' ')}`),label+' axe').toEqual([]);
+}
 // Targeted WCAG checks without extra dependencies: document language, one h1, landmarks,
 // accessible names for every interactive control, image alternatives, unique ids and keyboard focus.
 const portals=[
@@ -35,6 +40,7 @@ for(const [role,title] of portals) test(`${role} portal passes targeted accessib
   await page.goto('/');
   await expect(page.getByLabel('Email address')).toBeVisible();
   expect(await audit(page),'sign-in page').toEqual([]);
+  await axe(page,'sign-in');
   await page.getByLabel('Email address').fill(role+'@insurecore.test');
   await page.getByLabel('Password').fill('DemoInsure!2026');
   await page.getByRole('button',{name:'Sign in'}).click();
@@ -45,6 +51,7 @@ for(const [role,title] of portals) test(`${role} portal passes targeted accessib
     await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:label.trim(),exact:true}).click();
     await expect(page.getByRole('heading',{level:1,name:label.trim()==='Overview'?title:label.trim(),exact:true})).toBeVisible();
     expect(await audit(page),`${role} ${label.trim()}`).toEqual([]);
+    await axe(page,`${role} ${label.trim()}`);
   }
   await page.keyboard.press('Tab');
   expect(await page.evaluate(()=>document.activeElement&&document.activeElement!==document.body)).toBe(true);
