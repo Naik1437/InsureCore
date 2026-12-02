@@ -22,6 +22,8 @@ jobs:
       - run: npm --prefix web test
       - run: cd web && npx playwright install --with-deps chromium
       - run: sh scripts/start.sh
+        env:
+          PAYMENT_WEBHOOK_SECRET: ci-only-synthetic-payment-webhook-secret-32-chars
       - run: npm --prefix api test
         env:
           PAYMENT_WEBHOOK_SECRET: ci-only-synthetic-payment-webhook-secret-32-chars
