@@ -491,6 +491,14 @@
           }
         }
       ]
+    },
+    {
+      "name": "Monitoring alerts (admin)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/monitoring/alerts",
+        "header": []
+      }
     }
   ]
 }

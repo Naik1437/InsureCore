@@ -1,4 +1,7 @@
 name: Release validation
+# Approval-controlled release: staging validation -> image build + scan -> Production approval -> deploy.
+# The deploy step runs only when deployment secrets/variables exist; without them it stops after approval
+# and states that no deployment happened. No external deployment is configured in this repository yet.
 on:
   workflow_dispatch:
     inputs:
@@ -11,15 +14,63 @@ jobs:
   staging:
     runs-on: ubuntu-latest
     environment: staging
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
       - run: sh scripts/start.sh
       - run: curl --fail http://localhost:3172/api/ready
-  review:
+      - name: Production-like HTTPS overlay renders
+        run: docker compose -f compose.yaml -f deploy/https.yaml config --quiet
+  images:
     needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Build release images
+        run: |
+          for svc in api web python; do
+            docker build -t insurecore-$svc:${{ inputs.tag }} ./$svc
+          done
+          docker save insurecore-api:${{ inputs.tag }} insurecore-web:${{ inputs.tag }} insurecore-python:${{ inputs.tag }} | gzip > images.tar.gz
+          sha256sum images.tar.gz > images.sha256
+      - name: Scan release images (fails on HIGH/CRITICAL with fixes)
+        run: |
+          for svc in api web python; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 insurecore-$svc:${{ inputs.tag }}
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-images-${{ inputs.tag }}
+          path: |
+            images.tar.gz
+            images.sha256
+          retention-days: 14
+  production:
+    needs: images
     runs-on: ubuntu-latest
     environment: Production
     steps:
-      - run: echo "Staging validation passed. Follow the approved deployment runbook."
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-images-${{ inputs.tag }}
+      - run: sha256sum -c images.sha256
+      - name: Deploy approved images
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::warning::Approved, but DEPLOY_HOST/DEPLOY_SSH_KEY are not configured. No deployment was performed."
+            exit 0
+          fi
+          umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > key
+          # The host rebuilds the same scanned tag; the artifact checksum above is the release provenance record.
+          ssh -i key -o StrictHostKeyChecking=accept-new "deploy@$DEPLOY_HOST" "cd /opt/insurecore && \
+            git fetch --tags && git checkout ${{ inputs.tag }} && sh scripts/backup.sh && \
+            docker compose -f compose.yaml -f deploy/https.yaml up -d --build --wait && curl --fail -k https://localhost/api/ready"

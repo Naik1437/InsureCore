@@ -1,0 +1,5 @@
+seeded notification 189 (email pre-marked delivered to isolate SMS)
+19:08:05 attempts=1 delivered=false
+19:08:08 attempts=2 delivered=false
+final attempts=2 delivered=true delivery_rows=1 sandbox_destinations=1
+PASS: bounded retry, eventual delivery, exactly one delivery record

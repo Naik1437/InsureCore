@@ -1,0 +1,23 @@
+2026-12-02T18:46:30.240Z BASELINE       {"duplicate_settlement":0,"payout_failed_unrecovered":0,"evidence_processing_failed":3,"evidence_stuck_queued":0,"claim_review_overdue":0,"premium_rating_mismatch":0,"settled_without_payment":0,"authorization_denial_spike":4}
+2026-12-02T18:46:31.012Z INC-01         Duplicate settlement: replay a claim.settled audit record
+2026-12-02T18:46:32.526Z DETECT         duplicate_settlement before=0 injected=1 after-rollback=0
+2026-12-02T18:46:33.346Z INVESTIGATE    payments rows for claim: 1 (UNIQUE claim_id); settled events: 1
+2026-12-02T18:46:33.346Z VERIFIED       INC-01 detected and contained
+2026-12-02T18:46:33.346Z INC-02         Incorrect premium: stored premium diverges from engine rating
+2026-12-02T18:46:34.942Z DETECT         premium_rating_mismatch before=0 injected=1 after-rollback=0
+2026-12-02T18:46:35.803Z INVESTIGATE    engine record: 2500.00 v2026.1 x1.00 stored: 2500.00
+2026-12-02T18:46:35.804Z VERIFIED       INC-02 detected and contained
+2026-12-02T18:46:35.804Z INC-03         Missing evidence: processed document reverts to stuck queue
+2026-12-02T18:46:36.966Z DETECT         evidence_stuck_queued before=0 injected=1 after-rollback=0
+2026-12-02T18:46:37.350Z INVESTIGATE    existing failed evidence (format rejections/retry fixtures): 3
+2026-12-02T18:46:37.350Z VERIFIED       INC-03 detected and contained
+2026-12-02T18:46:37.350Z INC-04         Unauthorized document access: repeated forbidden evidence reads
+2026-12-02T18:46:37.851Z DETECT         agent responses=403 denial window count=26
+2026-12-02T18:46:38.216Z VERIFY         authorized claims officer read status=200
+2026-12-02T18:46:38.216Z VERIFIED       INC-04 denied, detected, authorized path intact
+2026-12-02T18:46:38.217Z INC-05         Failed claim workflow: settled claim whose payout failed
+2026-12-02T18:46:39.591Z DETECT         settled_without_payment before=0 injected=1 after-rollback=0
+2026-12-02T18:46:39.591Z VERIFIED       INC-05 detected and contained
+2026-12-02T18:46:39.608Z POST-VERIFY    {"duplicate_settlement":0,"payout_failed_unrecovered":0,"evidence_processing_failed":3,"evidence_stuck_queued":0,"claim_review_overdue":0,"premium_rating_mismatch":0,"settled_without_payment":0,"authorization_denial_spike":26}
+2026-12-02T18:46:39.608Z VERIFIED       integrity alerts unchanged after drills
+2026-12-02T18:46:39.608Z RESULT         all drill checks passed

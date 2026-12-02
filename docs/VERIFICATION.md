@@ -151,3 +151,45 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 - `staging` allows protected branches only and has no reviewer gate. `Production` has a branch-policy rule and one configured reviewer; `prevent_self_review` is false.
 - Release workflow now references `Production` exactly. The workflow has not been run against that environment; no approval or deployment is claimed. Quality run 46933158650 was confirmed successful for b3c579e.
 - Added a focused underwriter rejection workflow test: agent creates a synthetic quote, underwriter rejects with required notes, and the persisted `declined` status appears in the UI. Empty-note validity and focus containment are asserted. Playwright: **1/1 passed**. An initial locator assertion incorrectly expected the UUID to be rendered in the table; it was replaced with API persistence plus visible status assertions. No application defect was found.
+- A15/A12 concurrent callback replay: extended the synthetic persisted lifecycle test to submit two valid signed callbacks with the same provider event concurrently. Detection was one `duplicate:false` and one `duplicate:true`; investigation read the persisted payment/claim state; containment was callback event deduplication and a single settlement audit; recovery replay returned `duplicate:true`; post-recovery claim status and payment amount remained settled/correct. Targeted `node --test api/test/lifecycle.test.mjs`: **1/1 passed**. No application defect was found.
+
+## A15 incidents, monitoring, redaction, contracts and CI (2026-12-03)
+
+| Check | Result |
+|---|---|
+| Interrupted concurrent callback replay test (`api/test/lifecycle.test.mjs`) | Re-executed: **1/1 passed**. Executed again after API changes: **1/1 passed**. |
+| `node --test test/monitoring-redaction.test.mjs` (new) | **4/4 passed**: secret/contact redaction, raw secrets absent from log line, alert rule evaluation, denial-spike alert. |
+| `role-middleware`, `monitoring-redaction`, `security-boundaries` | **6/6 passed** after the API rebuild. |
+| Live metrics gating after rebuilding only the `api` container | `GET /api/metrics` via proxy → 404; internal `GET :4172/metrics` → 200 with alert gauges. |
+| Live `/v1/monitoring/alerts` RBAC | admin 200, agent 403, unauthenticated 401. |
+| `node scripts/incident-drill.mjs` | All 5 incident drills and the post-check **passed**. Output: `docs/incidents/drill-output-2026-12-03.txt`. Faults were injected only inside rolled-back transactions. |
+| `npx playwright test tests/accessibility.spec.ts` (new) | **6/6 portals passed**: lang, a single h1, main landmark, named controls, img alt, unique ids, keyboard focus on every workspace page. The first two runs failed because of test timing (rendering race, Overview heading locator), not application defects. axe-core was not added: its install was not permitted in this session. |
+| OpenAPI success schemas | 32 operations now have exact success codes and typed component schemas, replacing the generic 200/201/202 objects. `/v1/analytics` and `/v1/dashboard` remain generic objects. `check-api-contract.mjs`: **35 operations consistent**. Live response-to-schema validation was not run. |
+| gitleaks v8.21.2 local history scan | 34 commits, **no leaks found**. |
+| `docker compose -f compose.yaml -f deploy/https.yaml config` | Renders. |
+| New `security.yml` / reworked `release.yml` | Written. Hosted runs are pending on the PR. The release workflow has not been executed and no deployment was performed. |
+
+## A08 integration completion (2026-12-03)
+
+| Check | Result |
+|---|---|
+| `node --test test/payment-delivery.test.mjs` (new) | **4/4 passed**: redelivery after network error and 503 with an identical signed event; 4xx not retried; bounded to 3 attempts; tampered and stale signatures rejected. |
+| `api` container rebuilt, then `node --test test/lifecycle.test.mjs` | **1/1 passed**: settlement, failed-payout recovery and concurrent callback replay still work through the browser-facing API. |
+| Live DB evidence | 186 SMS delivery records, 0 non-`sandbox:` destinations; 187 notifications delivered by email and 187 by SMS; 23 `customer.mock_identity_verified` audit events; 95 deduplicated payment provider events. |
+| Mailpit API inside its container | 187 captured messages. |
+| Anonymous S3 access from the Compose network | bucket list 403, object get 403. |
+| Not claimed | No third-party payment or SMS sandbox is used: both need account credentials. No live SMS retry occurred in this data set (0 notifications retried); no automated test exercises SMS retry. `SMS_SANDBOX_FAIL_ATTEMPTS` exists for a manual rehearsal, which was not run here. |
+
+## Local technical closure (2026-12-03)
+
+| Check | Result |
+|---|---|
+| `sh scripts/test-sms-retry.sh` | **PASS** (`docs/evidence/sms-retry-2026-12-03.txt`). The worker was recreated with `SMS_SANDBOX_FAIL_ATTEMPTS=2`: 2 failed attempts, then delivery; exactly 1 delivery record, to a `sandbox:` destination. The worker was restored to `0` and confirmed with `printenv`. To compress the minute-scale backoff, the fixture moves `sms_next_attempt_at` forward. The first run's PASS/FAIL check misread a psql boolean; that was corrected and the test rerun. |
+| `node scripts/validate-live-contracts.mjs` (new) | **19/19 live responses match OpenAPI**: dashboard for 6 roles, analytics for 3, plus lists, detail, audit, notifications and alerts. No sensitive fields appear. The first run found 4 genuine schema errors in my earlier schemas (nullable renewal `quote_id`, bigint ids as strings, policies have no `status`); these were fixed. |
+| Response guard (`api/redact.mjs` `responseGuard`) | Unit test 5/5. After the API rebuild: lifecycle, auth rotation and security boundaries **4/4 passed**; live contract check passed. The incident drill rerun was blocked by the login rate limit (429, working as designed); the drill was not re-executed. |
+| axe-core (`@axe-core/playwright`, installed) on 6 portals | **Not clean**. Runs reported `document-title` (serious) on different pages each time (admin Quotes; then policyholder Claims and agent Products), which points to a transient empty title during client-side navigation. Per-section `generateMetadata` titles were added and `web` rebuilt, but the violation persists intermittently. Unresolved. No other axe rule violations were reported in these runs. |
+
+## CI correction (2026-12-03)
+
+- Hosted Quality run 46950559713: the only axe violation was `document-title` (serious), on a different page for each of 5 roles. Root cause: streamed Next.js metadata left `<title>` empty during client navigation. Fix: `Workspace` sets the section title in `useLayoutEffect`, alongside the per-section `generateMetadata`. Axe assertions unchanged. After rebuilding only `web`: `accessibility.spec.ts --repeat-each=2` **12/12 passed**.
+- Security workflow: `trivy-action@0.28.0` could not be resolved. Both steps are now pinned to commit `ed142fd0673e97e23eac54620cfb913e5ce36c25` (tag v0.36.0, resolved through the GitHub API). Failure enforcement (`exit-code: 1` on HIGH/CRITICAL) is unchanged.

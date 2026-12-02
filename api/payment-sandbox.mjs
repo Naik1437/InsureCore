@@ -44,14 +44,28 @@ export async function applyPaymentCallback(event,requestId){
     return {accepted:true,duplicate:false};
   });
 }
-export async function sendSandboxCallback(payment,status='succeeded'){
+// Provider-style webhook delivery: the same signed event is redelivered on network errors or 5xx
+// (bounded exponential backoff). Redelivery is safe because the receiver deduplicates by event_id.
+// 4xx responses are permanent rejections and are not retried.
+export const CALLBACK_ATTEMPTS=3;
+export async function sendSandboxCallback(payment,status='succeeded',{fetchImpl=fetch,delayMs=200}={}){
   const event={event_id:randomUUID(),reference:payment.reference,amount:String(payment.amount),status};
-  const raw=JSON.stringify(event);const timestamp=String(Date.now());
-  let response;
-  try{
-    response=await fetch(`http://127.0.0.1:${process.env.PORT||4172}/v1/integrations/payments/callback`,{
-      method:'POST',headers:{'Content-Type':'application/json','X-Payment-Timestamp':timestamp,
-        'X-Payment-Signature':signPaymentCallback(raw,timestamp)},body:raw,signal:AbortSignal.timeout(3000)});
-  }catch{throw new Problem(503,'Payment sandbox callback is temporarily unavailable');}
-  if(!response.ok)throw new Problem(503,'Payment sandbox callback could not be verified');
+  const raw=JSON.stringify(event);
+  let last;
+  for(let attempt=1;attempt<=CALLBACK_ATTEMPTS;attempt++){
+    const timestamp=String(Date.now());
+    try{
+      last=await fetchImpl(`http://127.0.0.1:${process.env.PORT||4172}/v1/integrations/payments/callback`,{
+        method:'POST',headers:{'Content-Type':'application/json','X-Payment-Timestamp':timestamp,
+          'X-Payment-Signature':signPaymentCallback(raw,timestamp),'X-Delivery-Attempt':String(attempt)},
+        body:raw,signal:AbortSignal.timeout(3000)});
+      if(last.ok) return {event_id:event.event_id,attempts:attempt};
+      if(last.status<500) throw new Problem(503,'Payment sandbox callback could not be verified');
+    }catch(error){
+      if(error instanceof Problem) throw error;
+      last=undefined;
+    }
+    if(attempt<CALLBACK_ATTEMPTS) await new Promise(resolve=>setTimeout(resolve,delayMs*2**(attempt-1)));
+  }
+  throw new Problem(503,last?'Payment sandbox callback could not be verified':'Payment sandbox callback is temporarily unavailable');
 }

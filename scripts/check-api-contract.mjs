@@ -27,7 +27,7 @@ for(const [route,operations] of Object.entries(spec.paths)) for(const [method,op
   assert.ok(operation.description,`Missing role/behavior description: ${method} ${route}`);
   assert.ok(operation.responses&&Object.keys(operation.responses).length,`Missing responses: ${method} ${route}`);
   assert.ok(Object.entries(operation.responses).some(([code,response])=>code.startsWith('4')&&response.content),`Missing documented error schema: ${method} ${route}`);
-  assert.ok(Object.entries(operation.responses).some(([code,response])=>code.startsWith('2')&&code!=='204'&&response.content),`Missing documented success schema: ${method} ${route}`);
+  assert.ok(Object.entries(operation.responses).some(([code,response])=>code.startsWith('2')&&(code==='204'||response.content)),`Missing documented success schema: ${method} ${route}`);
   if(operation.requestBody) assert.ok(operation.requestBody.content,`Missing request schema: ${method} ${route}`);
 }
 const postman=new Set();
