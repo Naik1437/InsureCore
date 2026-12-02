@@ -8,7 +8,7 @@ All 15 assessments were reviewed against the original handbook, ASSESSMENT_SOURC
 | 02 | Insurance backend APIs | IMPLEMENTED | Quotes, issuance, renewal, structured endorsement approval, claim lifecycle and signed payout callback exercised by API integration tests. |
 | 03 | Insurance database | IMPLEMENTED | Migrations 001–003 applied; constraints, indexes, endorsement state, callback dedupe and SMS delivery tables verified at runtime. |
 | 04 | Insurance access security | PARTIAL | Role/ownership checks, secure evidence permissions, HMAC callback signature/time/replay checks and secret rotation verified. Production identity/DB role separation remains. |
-| 05 | Python premium and eligibility engine | PARTIAL | Decimal core and service tests pass (8); hosted audit found vulnerable pytest/Starlette versions, upgraded to FastAPI 0.151.0, Starlette 1.3.0 and pytest 9.0.3. PR audit rerun pending. |
+| 05 | Python premium and eligibility engine | PARTIAL | Decimal core and service tests pass (8); hosted audit prompted FastAPI 0.151.0, Starlette 1.3.1 and pytest 9.0.3 upgrades. Latest PR audit is pending. |
 | 06 | FastAPI claims analytics | IMPLEMENTED | Time window, volumes, review timing and high-value indicator in source; service healthy. |
 | 07 | Claims workflow engine | IMPLEMENTED | Full persisted synthetic lifecycle passed, including evidence gate, appeal/review states, payment idempotency and signed payout finalization. |
 | 08 | Insurance integrations | IMPLEMENTED | Rotated SeaweedFS S3 credential verified (both old key parts rejected); signed/deduplicated payout callback including failed payout recovery; 23 SMS records to synthetic destinations and 23 Mailpit captures. Identity remains a synthetic mock. |

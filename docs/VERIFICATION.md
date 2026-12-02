@@ -61,4 +61,4 @@ Direct cross-role API rejection, full negative validation/loading/error coverage
 
 ## Prompt 4 hosted CI finding
 
-Private repository: `https://github.com/Naik1437/InsureCore`. PR #1: `https://github.com/Naik1437/InsureCore/pull/1`. Migration policy check passed at `https://github.com/Naik1437/InsureCore/actions/runs/46844892275`. Quality run `46844855968` failed at `pip-audit`: pytest 8.3.5 and Starlette 0.46.2 had advisories. Updated pytest to 9.0.3 and FastAPI/Starlette to 0.151.0/1.3.0 based on compatible dependency metadata; the PR rerun is pending. No pass is claimed until its result is observed.
+Private repository: `https://github.com/Naik1437/InsureCore`. PR #1: `https://github.com/Naik1437/InsureCore/pull/1`. Migration policy check passed at `https://github.com/Naik1437/InsureCore/actions/runs/46844892275`. Quality run `46844855968` failed at `pip-audit`: pytest 8.3.5 and Starlette 0.46.2 had advisories. FastAPI/Starlette and pytest were upgraded to 0.151.0/1.3.0 and 9.0.3; the next audit found one remaining Starlette advisory, so Starlette is now 1.3.1. The latest PR rerun is pending; no pass is claimed until observed.
