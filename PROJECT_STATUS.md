@@ -14,10 +14,12 @@ All 15 assessment entries are tracked below against the original handbook and ma
 | 08 | Insurance integrations | IMPLEMENTED | Rotated SeaweedFS S3 credential verified (both old key parts rejected); signed/deduplicated payout callback including failed payout recovery; 23 SMS records to synthetic destinations and 23 Mailpit captures. Identity remains a synthetic mock. |
 | 09 | Docker insurance stack | IMPLEMENTED | Ten local containers (nine core services plus Mailpit) running; API readiness and service health verified. SeaweedFS provides private S3-compatible storage. |
 | 10 | Git change governance | PARTIAL | Private repository, six commits across main and PR branch, CODEOWNERS, issue/PR templates and PR #1. Branch protection was rejected with HTTP 403 because this plan requires GitHub Pro for private repositories. |
-| 11 | Insurance CI/CD | PARTIAL | Migration workflow run 46855916496 and quality run 46855916354 were queued/in progress at last check after the synthetic test-secret fix. Required reviewer protection is unavailable on this plan (HTTP 422). |
-| 12 | Claims and policy testing | PARTIAL | API 3/3, Python 8/8, Vitest 2/2 and clean combined Playwright 8/8 pass. Browser tests include roles, complete lifecycle and mobile overflow; coverage and direct cross-role API rejection remain. |
+| 11 | Insurance CI/CD | PARTIAL | Migration policy run 46857697484 and quality run 46857686471 passed for commit 49b9635; duplicate quality run 46857697473 remained in progress at last check. Required reviewer protection is unavailable on this plan (HTTP 422). |
+| 12 | Claims and policy testing | PARTIAL | API 4/4 (including lifecycle and fail-closed premium outage), Python 8/8, Vitest 2/2 and Playwright 8/8 pass. Broader accessibility/coverage evidence and direct cross-role API rejection remain. |
 | 13 | Insurance API documentation | IMPLEMENTED | Swagger and Postman artifacts plus `docs/INTEGRATIONS.md` describe endorsements, callback signature/replay contract, S3 and SMS sandbox. Runtime callback contract passed. |
 | 14 | Insurance deployment | PARTIAL | Reverse proxy and HTTPS overlay exist. Encrypted isolated restore verified 15 public tables with matching row counts and row-set checksums; external domain/monitoring/deployment remain pending. |
-| 15 | Insurance incident simulation | PARTIAL | API suite 3/3 covers ownership, tampered JWT, expired callbacks and duplicate settlement; clean browser lifecycle passed. Encrypted backup restoration is verified; worker outage/recovery remains outstanding. |
+| 15 | Insurance incident simulation | PARTIAL | Encrypted isolated restore matched all 15 table counts/checksums. Isolated BullMQ worker interruption recovered its job and reused the duplicate job ID. Live document queue outage remains untested. |
+
+Marks estimate: retain the independent audit baseline of **1010/1500 (67.3%)** pending evaluator rescoring. This session added verified recovery evidence and a focused premium outage test; it does not claim evaluator-awarded marks.
 
 See [verification](docs/VERIFICATION.md) for executed checks.
