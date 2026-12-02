@@ -147,7 +147,7 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 
 ### GitHub ruleset and environment settings (2026-12-02)
 
-- GitHub API reports active ruleset `main` on the default branch: PR required, 2 approvals, required check `quality`, conversation resolution and last-push approval; deletion and non-fast-forward are blocked. CODEOWNERS review is disabled, and migration-review/issue-traceability checks are not required by this ruleset.
+- GitHub API reports active ruleset `main` on the default branch: PR required, 0 approvals, required check `quality`, conversation resolution; deletion and non-fast-forward are blocked. Stale reviews are dismissed. Last-push approval and extra unattributed-change approval are disabled. CODEOWNERS review is disabled, and migration-review/issue-traceability checks are not required by this ruleset.
 - `staging` allows protected branches only and has no reviewer gate. `Production` has a branch-policy rule and one configured reviewer; `prevent_self_review` is false.
 - Release workflow now references `Production` exactly. The workflow has not been run against that environment; no approval or deployment is claimed. Quality run 46933158650 was confirmed successful for b3c579e.
 - Added a focused underwriter rejection workflow test: agent creates a synthetic quote, underwriter rejects with required notes, and the persisted `declined` status appears in the UI. Empty-note validity and focus containment are asserted. Playwright: **1/1 passed**. An initial locator assertion incorrectly expected the UUID to be rendered in the table; it was replaced with API persistence plus visible status assertions. No application defect was found.
