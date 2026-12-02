@@ -107,3 +107,8 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 
 - Hosted run 46901630453 reached `npm --prefix api run test:coverage`; 6 tests passed and the login-dependent `auth-rotation`, `lifecycle`, and `security-boundaries` tests failed at synthetic login with HTTP 401. Root cause: Compose's YAML merge is shallow for nested maps; `migrate.environment` replaced the shared `x-api.environment`, leaving migrations without `DEMO_MODE` and skipping fresh test-account seeds.
 - `compose.yaml` now explicitly supplies `DEMO_MODE` (defaults to false) and the synthetic demo seed password to `migrate`. This does not alter authentication policy; tests still use seeded credentials and production-like default mode does not seed users. A fresh hosted run is required to verify the correction.
+
+### Browser CI rate-window isolation (2026-12-02)
+
+- Run 46903473598 passed fresh migrations, all least-privilege probes, and the complete API coverage step; browser E2E then failed six cases after separate Playwright specs shared the same 15-per-minute login bucket. Production rate limits were not changed.
+- The quality workflow now runs each browser spec separately, restarting only the ephemeral CI API between specs. Database and worker state persist; per-spec output directories preserve artifacts from all specs. A new hosted run is required to verify the change.
