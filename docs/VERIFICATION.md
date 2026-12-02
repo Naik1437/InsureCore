@@ -168,3 +168,14 @@ Issues are enabled and CODEOWNERS/issue/PR templates are present. Attempted bran
 | gitleaks v8.21.2 local history scan | 34 commits, **no leaks found**. |
 | `docker compose -f compose.yaml -f deploy/https.yaml config` | Renders. |
 | New `security.yml` / reworked `release.yml` | Written. Hosted runs are pending on the PR. The release workflow has not been executed and no deployment was performed. |
+
+## A08 integration completion (2026-12-03)
+
+| Check | Result |
+|---|---|
+| `node --test test/payment-delivery.test.mjs` (new) | **4/4 passed**: redelivery after network error and 503 with an identical signed event; 4xx not retried; bounded to 3 attempts; tampered and stale signatures rejected. |
+| `api` container rebuilt, then `node --test test/lifecycle.test.mjs` | **1/1 passed**: settlement, failed-payout recovery and concurrent callback replay still work through the browser-facing API. |
+| Live DB evidence | 186 SMS delivery records, 0 non-`sandbox:` destinations; 187 notifications delivered by email and 187 by SMS; 23 `customer.mock_identity_verified` audit events; 95 deduplicated payment provider events. |
+| Mailpit API inside its container | 187 captured messages. |
+| Anonymous S3 access from the Compose network | bucket list 403, object get 403. |
+| Not claimed | No third-party payment or SMS sandbox is used: both need account credentials. No live SMS retry occurred in this data set (0 notifications retried); retry is covered by the worker tests. |
