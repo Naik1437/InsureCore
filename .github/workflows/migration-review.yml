@@ -1,0 +1,21 @@
+name: Migration review
+on:
+  pull_request:
+    paths:
+      - 'db/**'
+      - 'scripts/check_migrations.py'
+      - '.github/CODEOWNERS'
+      - '.github/workflows/migration-review.yml'
+permissions:
+  contents: read
+jobs:
+  migration-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_migrations.py "origin/${{ github.base_ref }}"
