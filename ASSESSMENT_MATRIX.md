@@ -321,7 +321,7 @@ All 15 assessment sections remain linked to original requirements and current ev
 | 15 Insurance incident simulation | incorrect premium | docs/OPERATIONS.md, api/test/lifecycle.test.mjs | Reproduce incidents and inspect state | PROJECT_STATUS.md | PARTIAL |
 | 15 Insurance incident simulation | missing evidence | docs/OPERATIONS.md, api/test/lifecycle.test.mjs | Reproduce incidents and inspect state | PROJECT_STATUS.md | PARTIAL |
 | 15 Insurance incident simulation | unauthorized document access | docs/OPERATIONS.md, api/test/lifecycle.test.mjs | Reproduce incidents and inspect state | PROJECT_STATUS.md | PARTIAL |
-| 15 Insurance incident simulation | and failed claim workflow | docs/OPERATIONS.md, api/test/lifecycle.test.mjs | Reproduce incidents and inspect state | PROJECT_STATUS.md | PARTIAL |
+| 15 Insurance incident simulation | and failed claim workflow | api/test/lifecycle.test.mjs, api/test/service.test.mjs | Existing payout-retry case plus isolated premium dependency detection/containment/recovery regression | docs/VERIFICATION.md | PARTIAL |
 | 1. Project Overview | Build an insurance platform using synthetic customers and policies. Customers request quotes, manage policies, submit claims and documents, and track claim decisions. Staff review claims and record settlement decisions. | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 2. Business Users and Core Modules | Expected user roles: | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
 | 2. Business Users and Core Modules | Policyholder | README.md, PROJECT_STATUS.md | Review source and submission evidence | docs/VERIFICATION.md | PARTIAL |
