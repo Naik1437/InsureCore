@@ -17,6 +17,11 @@ test('role boundaries reject admin and finance underwriting; malformed quote err
     const denied=await role.post('/quotes/'+quote.body.id+'/decision').send({decision:'approved',note:'unauthorized synthetic attempt'}).expect(403);
     assert.doesNotMatch(JSON.stringify(denied.body),/stack|password|secret|token/i);
   }
+  const unknown='00000000-0000-4000-8000-000000000099';
+  await admin.post('/claims/'+unknown+'/settlement').send({}).expect(403);
+  await admin.post('/endorsements/'+unknown+'/decision').send({decision:'approved'}).expect(403);
+  await finance.post('/products').send({}).expect(403);
+  await agent.post('/customers').send({}).expect(403);
   const invalid=await agent.post('/quotes').send({product_id:'invalid',customer_id:'invalid',sum_insured:'NaN',risk:'unknown'}).expect(422);
   assert.doesNotMatch(JSON.stringify(invalid.body),/stack|password|secret|token/i);
 });
