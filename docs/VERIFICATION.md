@@ -46,13 +46,19 @@ Migration records in PostgreSQL: `001.sql`, `002_email_delivery.sql`, and `003_i
 | Playwright role checks | PASS 6/6 individually: policyholder, agent, underwriter, claims, finance, administrator. Each navigated to its workspace and opened the expected workflow control/dialog. |
 | End-to-end frontend lifecycle | PASS 1/1 after correcting native-select and row-scoped test locators: quote/premium, underwriting decision, policy issue, claim, evidence upload/download, claim assignment/assessment, settlement and policyholder payment status. Synthetic test data only. |
 | Mobile viewport | PASS 1/1 at 390×844; no horizontal overflow. |
-| Combined Playwright suite | 7/8 passed. Administrator login received HTTP 429 after repeated runs exceeded the configured 15-login/60-second limit. The isolated six-role suite passed; this is recorded as a rate-limited run, not an application pass. |
+| Combined Playwright suite | Initial repeated run 7/8; administrator login was HTTP 429 after prior runs exceeded the 15-login/60-second limit. After allowing the existing window to reset, a clean combined run passed 8/8 in 40.0 s. Production rate limiting was unchanged. |
 | Desktop/mobile screenshots | Captured under `docs/evidence/prompt2/desktop/` (six role workspaces) and `docs/evidence/prompt2/mobile/policyholder-390x844.png`. |
 | PostgreSQL restore drill | INCONCLUSIVE. The first host-stream attempt did not preserve a usable restored schema. A later container-local dump/restore returned success, but the count output was not captured, so data equivalence is not claimed. The temporary database was removed; the working database was not changed. |
 | Encrypted backup and worker recovery | NOT RUN. Host `age`/`age-keygen` tools are absent. No live worker outage was induced because an isolated worker/queue test resource was not prepared within the timebox. |
 
 The lifecycle browser test was repaired to target native selects by their `name` and scope the final settled status to the claim row. The UI now disables the creation action while its quote/policy options are loading. The web-only rebuild succeeded; other services were not recreated.
 
+The clean eight-test browser run occurred after the previous rate-limit window expired, not by weakening or resetting production security. The GitHub workflow runs a fresh stack and therefore gets an independent rate-limit window.
+
 ## Unverified
 
 Direct cross-role API rejection, full negative validation/loading/error coverage for each form, comprehensive accessibility/visual review, a clean combined Playwright run after the rate-limit window, verified encrypted backup plus restore counts, worker outage/recovery, hosted quality/release jobs, external deployment, and written evaluator approval for the SeaweedFS substitution remain outstanding. Local integrations and service behavior are verified above.
+
+## Prompt 4 hosted CI finding
+
+Private repository: `https://github.com/Naik1437/InsureCore`. PR #1: `https://github.com/Naik1437/InsureCore/pull/1`. Migration policy check passed at `https://github.com/Naik1437/InsureCore/actions/runs/46844892275`. Quality run `46844855968` failed at `pip-audit`: pytest 8.3.5 and Starlette 0.46.2 had advisories. Updated pytest to 9.0.3 and FastAPI/Starlette to 0.151.0/1.3.0 based on compatible dependency metadata; the PR rerun is pending. No pass is claimed until its result is observed.
