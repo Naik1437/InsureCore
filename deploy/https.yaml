@@ -1,0 +1,21 @@
+services:
+  proxy:
+    ports:
+      - "443:443"
+    restart: unless-stopped
+  api:
+    restart: unless-stopped
+  worker:
+    restart: unless-stopped
+  db:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  storage:
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+  premium:
+    restart: unless-stopped
+  analytics:
+    restart: unless-stopped

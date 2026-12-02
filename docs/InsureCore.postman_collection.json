@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "InsureCore",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3172/api"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "document",
+      "value": ""
+    },
+    {
+      "key": "settlementKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /ready",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/ready",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/auth/login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"policyholder@insurecore.test\",\"password\":\"DemoInsure!2026\"}"
+        }
+      }
+    },
+    {
+      "name": "GET /v1/auth/me",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/auth/me",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/auth/refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/auth/refresh",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/auth/logout",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/quotes",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/quotes",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/policies",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/policies",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/claims",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/claims",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/products",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/products",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/customers",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/customers",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/audit",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/audit",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/analytics",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/notifications",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/notifications",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/policies/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/policies/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "GET /v1/claims/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/claims/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/quotes",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"product_id\":\"{{id}}\",\"sum_insured\":\"100000.00\",\"risk\":\"standard\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/quotes/{id}/decision",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/quotes/{{id}}/decision",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"decision\":\"approved\",\"note\":\"Synthetic quote reviewed\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/quotes/{id}/issue",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/quotes/{{id}}/issue",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"starts_on\":\"2025-01-01\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/policies/{id}/endorsements",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/policies/{{id}}/endorsements",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"note\":\"Mailing instructions recorded\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/policies/{id}/renew",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/policies/{{id}}/renew",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/claims",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"policy_id\":\"{{id}}\",\"incident_ref\":\"DEMO-01\",\"incident_on\":\"2025-01-01\",\"peril\":\"fire\",\"amount\":\"2000.00\",\"description\":\"Synthetic smoke damage\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/assign",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/assign",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/assessment",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/assessment",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"decision\":\"approved\",\"note\":\"Evidence reviewed\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/appeal",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/appeal",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"note\":\"Please reassess evidence\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/settlement",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/settlement",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{settlementKey}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/documents",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/documents",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "evidence",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /v1/claims/{id}/documents/{document}",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/claims/{{id}}/documents/{{document}}",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/claims/{id}/documents/{document}/retry",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/claims/{{id}}/documents/{{document}}/retry",
+        "header": []
+      }
+    },
+    {
+      "name": "POST /v1/products",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/products",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"home-extra\",\"name\":\"Home Extra\",\"coverage\":[\"fire\"],\"exclusions\":[\"war\"],\"base_rate\":\"0.02\",\"deductible\":\"500\"}"
+        }
+      }
+    },
+    {
+      "name": "POST /v1/customers",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/v1/customers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Sample Holder\",\"email\":\"sample@insurecore.test\",\"password\":\"DemoInsure!2026\",\"identity_reference\":\"SYN-DEMO01\"}"
+        }
+      }
+    },
+    {
+      "name": "Role dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/v1/dashboard"
+      }
+    }
+  ]
+}

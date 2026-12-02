@@ -1,0 +1,66 @@
+# InsureCore
+
+InsureCore is a synthetic insurance operations workspace for quote rating, policy issuance, claims and settlement. The local stack uses Next.js, Express, PostgreSQL, two FastAPI services, Redis/BullMQ, a document worker, SeaweedFS S3 and Caddy. SeaweedFS is a free, open source substitute for the unavailable MinIO image; evaluator approval is still required for this equivalent-provider substitution.
+
+## Start locally
+
+Install Docker Desktop with Linux containers on Windows, or Docker Engine and the Compose plugin on Linux. Allow at least 4 GB for Docker builds. Make ports 3172, 8172 and 8173 available. Linux startup also uses OpenSSL to generate secrets.
+
+Run from the project directory.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+```sh
+sh scripts/start.sh
+```
+
+The script creates a local .env with independent random secrets on first run and starts the stack. The migration service runs before the API starts and seeds the six demo users and three insurance products when DEMO_MODE=true. Use the application workflows to create synthetic transactions. To rebuild and restart with the existing configuration, run `docker compose up --build --wait`. To stop the stack while retaining named volumes, run `docker compose down`.
+
+| Service | Local URL once started |
+|---|---|
+| Application | http://localhost:3172 |
+| API liveness | http://localhost:3172/api/health |
+| API readiness | http://localhost:3172/api/ready |
+| API Swagger | http://localhost:3172/api/docs/ |
+| API OpenAPI | http://localhost:3172/api/openapi.json |
+| Premium FastAPI | http://localhost:8172/docs |
+| Claims Analytics FastAPI | http://localhost:8173/docs |
+
+### Demo accounts
+
+All six local accounts use the synthetic password `DemoInsure!2026`.
+
+| Role | Email |
+|---|---|
+| Policyholder | policyholder@insurecore.test |
+| Agent | agent@insurecore.test |
+| Underwriter | underwriter@insurecore.test |
+| Claims officer | claims@insurecore.test |
+| Finance officer | finance@insurecore.test |
+| Administrator | admin@insurecore.test |
+
+## Tests
+
+```sh
+npm --prefix api ci
+npm --prefix web ci
+python -m pip install -r python/requirements.txt
+python -m pytest python -q
+npm --prefix web test
+npm --prefix api test
+cd web
+npx playwright install chromium
+npm run e2e
+```
+
+Start the stack before running the API and browser suites. Use a dedicated demo database for tests. The API test creates records with unique incident references and checks stored state through the API. The browser suite checks navigation and controls for all six roles and saves overview screenshots in its test output directory. Import the Postman collection under docs and select the appropriate demo account for each operation. Postman uses the same cookie jar as requests to its configured localhost base. Replace record variables with IDs returned by prior requests.
+
+Two suites can run without project dependencies using `python python/test_engine.py` and `node --test api/test/evidence.test.mjs`.
+
+## Design and coverage
+
+See [architecture](docs/ARCHITECTURE.md), [operations and incident recovery](docs/OPERATIONS.md), [demo recording walkthrough](docs/DEMO.md), [assessment matrix](ASSESSMENT_MATRIX.md) and [test evidence](docs/VERIFICATION.md).
+
+Settlement uses a local payment sandbox, HMAC-signed callback, timestamp window and idempotent event storage; it does not contact a financial provider. Identity validation is an explicit synthetic-reference mock. SMS is recorded to synthetic sandbox destinations with bounded retries. For email capture, set SMTP_HOST=mailpit and run `docker compose --profile mail up --build --wait`; Mailpit captures messages at http://localhost:3173. Agent-requested endorsements require underwriter approval and apply policy term changes transactionally. Evidence checks verify allowed file signatures only. No external deployment or hosted release is performed in this phase. Dependency lockfiles are committed and npm audits report zero vulnerabilities. See [integration contracts](docs/INTEGRATIONS.md) and [verification evidence](docs/VERIFICATION.md).

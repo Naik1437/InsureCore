@@ -1,0 +1,25 @@
+name: Release validation
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to validate
+        required: true
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - run: sh scripts/start.sh
+      - run: curl --fail http://localhost:3172/api/ready
+  review:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Staging validation passed. Follow the approved deployment runbook."
