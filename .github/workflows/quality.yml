@@ -23,6 +23,8 @@ jobs:
       - run: cd web && npx playwright install --with-deps chromium
       - run: sh scripts/start.sh
       - run: npm --prefix api test
+        env:
+          PAYMENT_WEBHOOK_SECRET: ci-only-synthetic-payment-webhook-secret-32-chars
       - name: Reset the ephemeral API rate limiter between suites
         run: |
           docker compose restart api
