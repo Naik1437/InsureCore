@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 
 const pass='DemoInsure!2026';
 async function login(page:Page,role:string){await page.goto('/');await page.getByLabel('Email address').fill(role+'@insurecore.test');await page.getByLabel('Password').fill(pass);await page.getByRole('button',{name:'Sign in'}).click();await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible()}
@@ -91,8 +92,9 @@ test('admin audit, form native validation, keyboard and toast dismissal',async({
 });
 
 test('administrator retries a failed synthetic document and worker restores it',async({page})=>{
-  const claimRef=process.env.RETRY_CLAIM_REF;
-  expect(claimRef,'run the fixture status setup before this retry test').toBeTruthy();
+  const claimRef=process.env.RETRY_CLAIM_REF||execFileSync('docker',['compose','exec','-T','db','psql','-U','insurecore','-d','insurecore','-Atc',
+    "WITH target AS (SELECT id FROM documents WHERE status='ready' ORDER BY created_at DESC LIMIT 1) UPDATE documents d SET status='failed' FROM target t, claims c WHERE d.id=t.id AND c.id=d.claim_id RETURNING c.incident_ref"],{encoding:'utf8'}).trim();
+  expect(claimRef,'preceding lifecycle browser tests must create synthetic ready evidence').toBeTruthy();
   await login(page,'admin'); await nav(page,'Claims');
   await page.getByLabel('Search records').fill(claimRef!); await open(page);
   const details=page.getByRole('region',{name:'Record details'});

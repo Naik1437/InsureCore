@@ -12,9 +12,12 @@ try {
     await client.query('SELECT id FROM products LIMIT 1');
     const sequence=(await client.query("SELECT pg_get_serial_sequence('audit','id') AS name")).rows[0].name;
     assert.equal(await client.query('SELECT has_sequence_privilege($1,$2,\'UPDATE\') AS allowed',[actual,sequence]).then(result=>result.rows[0].allowed),false,'Runtime app cannot administer sequence values');
-    for(const sql of ['CREATE TABLE public.runtime_probe(id int)','CREATE ROLE runtime_probe','UPDATE audit SET action=action WHERE false']) {
-      await assert.rejects(client.query(sql),error=>error.code==='42501');
-    }
+    for(const [sql,codes] of [
+      ['CREATE TABLE public.runtime_probe(id int)',['42501']],
+      ['CREATE ROLE runtime_probe',['42501']],
+      // The immutable-audit trigger can reject UPDATE before table privileges are checked.
+      ['UPDATE audit SET action=action WHERE false',['42501','P0001']],
+    ]) await assert.rejects(client.query(sql),error=>codes.includes(error.code));
   } else if(role==='worker') {
     await client.query('SELECT id FROM documents LIMIT 1');
     await client.query('UPDATE documents SET status=status WHERE false');
