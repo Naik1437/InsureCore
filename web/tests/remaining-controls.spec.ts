@@ -92,11 +92,18 @@ test('admin audit, form native validation, keyboard and toast dismissal',async({
 });
 
 test('administrator retries a failed synthetic document and worker restores it',async({page})=>{
-  const claimRef=process.env.RETRY_CLAIM_REF||execFileSync('docker',['compose','exec','-T','db','psql','-U','insurecore','-d','insurecore','-Atc',
-    "WITH target AS (SELECT id FROM documents WHERE status='ready' ORDER BY created_at DESC LIMIT 1) UPDATE documents d SET status='failed' FROM target t, claims c WHERE d.id=t.id AND c.id=d.claim_id RETURNING c.incident_ref"],{encoding:'utf8'}).trim();
+  const fixture=process.env.RETRY_CLAIM_REF||execFileSync('docker',['compose','exec','-T','db','psql','-U','insurecore','-d','insurecore','-qAtc',
+    "WITH target AS (SELECT id FROM documents WHERE status='ready' ORDER BY created_at DESC LIMIT 1) UPDATE documents d SET status='failed' FROM target t, claims c WHERE d.id=t.id AND c.id=d.claim_id RETURNING c.incident_ref"],{encoding:'utf8'}).trim().split(/\r?\n/)[0];
+  const claimRef=fixture;
   expect(claimRef,'preceding lifecycle browser tests must create synthetic ready evidence').toBeTruthy();
   await login(page,'admin'); await nav(page,'Claims');
-  await page.getByLabel('Search records').fill(claimRef!); await open(page);
+  const filtered=page.waitForResponse(response=>{
+    if(!response.url().includes('/v1/claims?')||response.status()!==200)return false;
+    return new URL(response.url()).searchParams.get('q')===claimRef;
+  });
+  await page.getByLabel('Search records').fill(claimRef!); await filtered;
+  const claimRow=page.getByRole('row').filter({hasText:claimRef!});
+  await expect(claimRow).toBeVisible(); await claimRow.getByRole('button',{name:'Open record'}).click();
   const details=page.getByRole('region',{name:'Record details'});
   await expect(details.getByText('Failed',{exact:true})).toBeVisible();
   const retry=details.getByRole('button',{name:'Retry'});

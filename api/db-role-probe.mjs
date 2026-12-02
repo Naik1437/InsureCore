@@ -21,6 +21,8 @@ try {
   } else if(role==='worker') {
     await client.query('SELECT id FROM documents LIMIT 1');
     await client.query('UPDATE documents SET status=status WHERE false');
+    assert.equal((await client.query("SELECT has_column_privilege($1,'public.sms_deliveries','notification_id','SELECT') AS allowed",[actual])).rows[0].allowed,true,'Worker can read only the SMS conflict key');
+    assert.equal((await client.query("SELECT has_column_privilege($1,'public.sms_deliveries','destination','SELECT') AS allowed",[actual])).rows[0].allowed,false,'Worker cannot read SMS destinations');
     await assert.rejects(client.query('UPDATE payments SET attempts=attempts WHERE false'),error=>error.code==='42501');
     await assert.rejects(client.query('CREATE TABLE public.worker_probe(id int)'),error=>error.code==='42501');
   } else {
