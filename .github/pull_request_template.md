@@ -1,5 +1,5 @@
 ## Change and issue
-Closes #
+Closes #<issue number>
 
 ## Review
 - [ ] Rating and eligibility version reviewed

@@ -1,0 +1,19 @@
+name: Issue traceability
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  pull-requests: read
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a closing issue reference
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || '';
+            const closesIssue = /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#\d+\b/i.test(body);
+            if (!closesIssue) {
+              core.setFailed('Add a closing issue reference, for example: Closes #123.');
+            }
