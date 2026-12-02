@@ -9,6 +9,35 @@ async function nav(page:Page,name:string){await page.getByRole('navigation',{nam
 async function open(page:Page){await page.getByRole('button',{name:'Open record'}).click()}
 async function save(page:Page,name:string){const r=page.waitForResponse(x=>x.url().includes('/v1/')&&x.request().method()==='POST');await page.getByRole('dialog').getByRole('button',{name,exact:true}).click();return r}
 
+test('underwriter rejects an agent quote through the required-note dialog and persists the result',async({page})=>{
+  test.setTimeout(60000);
+  await login(page,'agent'); await nav(page,'Quotes');
+  await page.getByRole('button',{name:'Request quote'}).click();
+  const quoteDialog=page.getByRole('dialog');
+  await quoteDialog.locator('select[name="customer_id"]').selectOption({index:1});
+  await quoteDialog.locator('select[name="product_id"]').selectOption({index:1});
+  await quoteDialog.locator('input[name="sum_insured"]').fill('123456');
+  await quoteDialog.locator('select[name="risk"]').selectOption('standard');
+  const created=await save(page,'Request quote'); expect(created.status()).toBe(201);
+  const quote=await created.json() as {id:string};
+  await logout(page); await login(page,'underwriter'); await nav(page,'Quotes');
+  const search=page.waitForResponse(r=>r.url().includes('/v1/quotes?')&&r.url().includes(quote.id));
+  await page.getByLabel('Search records').fill(quote.id); await search; await open(page);
+  await page.getByRole('button',{name:'Record decision'}).click();
+  const decision=page.getByRole('dialog');
+  const note=page.getByLabel('Decision or change notes');
+  await decision.locator('select[name="decision"]').selectOption('declined');
+  expect(await note.evaluate(el=>(el as HTMLTextAreaElement).checkValidity())).toBe(false);
+  await page.keyboard.press('Tab'); await expect(decision.locator(':focus')).toHaveCount(1);
+  await note.fill('Synthetic eligibility boundary rejected');
+  const recorded=await save(page,'Record decision'); expect(recorded.status()).toBe(200);
+  const result=page.waitForResponse(r=>r.url().includes('/v1/quotes?')&&r.url().includes(quote.id));
+  await page.getByLabel('Search records').fill(quote.id);
+  const persisted=await (await result).json() as {items:Array<{id:string;status:string}>};
+  expect(persisted.items.find(item=>item.id===quote.id)?.status).toBe('declined');
+  await expect(page.getByRole('table').getByRole('row').nth(1)).toContainText('Declined');
+});
+
 test('real pagination, empty search and policy status filter',async({page})=>{
   test.setTimeout(90000); const suffix=randomUUID().slice(0,8);
   await login(page,'agent');
