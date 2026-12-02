@@ -22,7 +22,7 @@ All 15 assessment entries are tracked below against the original handbook and ma
 
 Marks estimate: conservative engineering estimate only; no evaluator score is claimed.
 
-Current conservative engineering estimate (not evaluator score): A01 79, A02 90, A03 88, A04 88, A05 90, A06 87, A07 90, A08 86, A09 84, A10 70, A11 80, A12 88, A13 86, A14 65, A15 79 = **1249/1500 (83.3%)**. The 90% target is not met; protected-branch/reviewer enforcement, approval-controlled release evidence, evaluator approval and external deployment remain.
+Current conservative engineering estimate (not evaluator score): A01 79, A02 90, A03 88, A04 88, A05 90, A06 87, A07 90, A08 86, A09 84, A10 70, A11 80, A12 88, A13 86, A14 65, A15 79 = **1250/1500 (83.3%)**. The 90% target is not met; protected-branch/reviewer enforcement, approval-controlled release evidence, evaluator approval and external deployment remain.
 
 Recording readiness: **ready** on the local synthetic-data application. External deployment readiness: **not ready** pending hosted fresh-database CI, broader security/accessibility evidence, evaluator approval for SeaweedFS, and deployment-specific review.
 
