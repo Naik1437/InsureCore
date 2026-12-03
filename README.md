@@ -2,6 +2,15 @@
 
 InsureCore is a synthetic insurance operations workspace for quote rating, policy issuance, claims and settlement. The local stack uses Next.js, Express, PostgreSQL, two FastAPI services, Redis/BullMQ, a document worker, SeaweedFS S3 and Caddy. SeaweedFS is a free, open source substitute for the unavailable MinIO image; evaluator approval is still required for this equivalent-provider substitution.
 
+## Evaluator verification — 3 December 2026
+
+- **Verified baseline:** [GitHub Actions run 46959203038](https://github.com/Naik1437/InsureCore/actions/runs/46959203038) passed on commit `0eb86c1`.
+- **Current checks:** [GitHub Actions](https://github.com/Naik1437/InsureCore/actions).
+- [Security scan run 46959203040](https://github.com/Naik1437/InsureCore/actions/runs/46959203040) also passed, including dependency/configuration and history secret scanning.
+- Quality verification passed Python engine tests, dependency audits, web tests, isolated Docker startup, least-privilege database roles, synthetic SMS worker delivery, API coverage and browser cases.
+- Local evidence includes the six role workspaces, persisted insurance lifecycle, encrypted restore comparison across 15 tables and five controlled incident drills. See [verification evidence](docs/VERIFICATION.md) and [project status](PROJECT_STATUS.md).
+- The repository is public and main is protected. An externally hosted release, genuine independent approval, external financial/identity/SMS delivery and evaluator approval of the object-storage substitution are not established. CI verification is not a claim of full assessment acceptance.
+
 ## Start locally
 
 Install Docker Desktop with Linux containers on Windows, or Docker Engine and the Compose plugin on Linux. Allow at least 4 GB for Docker builds. Make ports 3172, 8172 and 8173 available. Linux startup also uses OpenSSL to generate secrets.
