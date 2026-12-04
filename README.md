@@ -11,6 +11,14 @@ InsureCore is a synthetic insurance operations workspace for quote rating, polic
 - Local evidence includes the six role workspaces, persisted insurance lifecycle, encrypted restore comparison across 15 tables and five controlled incident drills. See [verification evidence](docs/VERIFICATION.md) and [project status](PROJECT_STATUS.md).
 - The repository is public and main is protected. An externally hosted release, genuine independent approval, external financial/identity/SMS delivery and evaluator approval of the object-storage substitution are not established. CI verification is not a claim of full assessment acceptance.
 
+## Free hosted deployment configuration
+
+The repository includes [Dockerfile.render](Dockerfile.render) and [the Render launcher](deploy/render-start.sh). The single HTTPS web service runs Next.js, Express, the two FastAPI engines, Redis/BullMQ and the evidence worker. The local Docker Compose setup remains unchanged. Hosted Postgres uses an isolated Neon database with distinct migrator, application and worker logins, and the private evidence bucket uses Neon S3-compatible storage with a scoped credential. SQL records and objects remain external to the Render container. Redis itself is ephemeral; the document worker recovers queued document IDs from PostgreSQL on restart. The deployment is a synthetic portfolio environment, not production insurance infrastructure. Use Render Free and Neon Free, allowing idle suspension and provider quota limits. Hosted credentials are injected by Render and must not be committed. Verify /api/ready, /api/docs/ and the actual live URL before claiming hosted success.
+
+### Render configuration
+
+Use the repository root as Docker context, `Dockerfile.render`, the `main` branch and a Free Web Service. Add `DATABASE_URL`, `MIGRATION_DATABASE_URL`, `WORKER_DATABASE_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `JWT_SECRET`, `REFRESH_SECRET`, `PAYMENT_WEBHOOK_SECRET`, `METRICS_TOKEN`, `DEMO_MODE=true`, and a generated `DEMO_PASSWORD` as runtime environment variables. Use `/api/ready` for readiness. Render supplies the public origin and port. Seeded emails are synthetic; share the generated hosted demo password privately with reviewers, not in GitHub. 
+
 ## Start locally
 
 Install Docker Desktop with Linux containers on Windows, or Docker Engine and the Compose plugin on Linux. Allow at least 4 GB for Docker builds. Make ports 3172, 8172 and 8173 available. Linux startup also uses OpenSSL to generate secrets.

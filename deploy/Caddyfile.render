@@ -1,0 +1,19 @@
+{
+  auto_https off
+  admin off
+}
+:{$PORT:10000} {
+  encode gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy same-origin
+    X-Frame-Options DENY
+    -Server
+  }
+  handle_path /api/* {
+    reverse_proxy 127.0.0.1:4172
+  }
+  handle {
+    reverse_proxy 127.0.0.1:3000
+  }
+}

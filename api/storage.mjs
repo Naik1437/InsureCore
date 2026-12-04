@@ -1,7 +1,7 @@
 import {S3Client, PutObjectCommand, GetObjectCommand, HeadBucketCommand, CreateBucketCommand} from '@aws-sdk/client-s3';
 import {Queue} from 'bullmq';
 export const bucket=process.env.S3_BUCKET||'insurecore-evidence';
-export const storage=new S3Client({endpoint:process.env.S3_ENDPOINT,region:'us-east-1',forcePathStyle:true,
+export const storage=new S3Client({endpoint:process.env.S3_ENDPOINT,region:process.env.S3_REGION||'us-east-1',forcePathStyle:true,
   credentials:{accessKeyId:process.env.S3_ACCESS_KEY,secretAccessKey:process.env.S3_SECRET_KEY},
   requestHandler:{requestTimeout:5000,connectionTimeout:3000}});
 export const redis={host:process.env.REDIS_HOST||'redis',port:6379,maxRetriesPerRequest:1};
