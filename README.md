@@ -9,11 +9,17 @@ InsureCore is a synthetic insurance operations workspace for quote rating, polic
 - [Security scan run 46959203040](https://github.com/Naik1437/InsureCore/actions/runs/46959203040) also passed, including dependency/configuration and history secret scanning.
 - Quality verification passed Python engine tests, dependency audits, web tests, isolated Docker startup, least-privilege database roles, synthetic SMS worker delivery, API coverage and browser cases.
 - Local evidence includes the six role workspaces, persisted insurance lifecycle, encrypted restore comparison across 15 tables and five controlled incident drills. See [verification evidence](docs/VERIFICATION.md) and [project status](PROJECT_STATUS.md).
-- The repository is public and main is protected. An externally hosted release, genuine independent approval, external financial/identity/SMS delivery and evaluator approval of the object-storage substitution are not established. CI verification is not a claim of full assessment acceptance.
+- The repository is public and main is protected. A free hosted portfolio demo is now live (see below); genuine independent approval, external financial/identity/SMS delivery and evaluator approval of the object-storage substitution are not established. CI verification is not a claim of full assessment acceptance.
 
 ## Free hosted deployment configuration
 
-The repository includes [Dockerfile.render](Dockerfile.render) and [the Render launcher](deploy/render-start.sh). The single HTTPS web service runs Next.js, Express, the two FastAPI engines, Redis/BullMQ and the evidence worker. The local Docker Compose setup remains unchanged. Hosted Postgres uses an isolated Neon database with distinct migrator, application and worker logins, and the private evidence bucket uses Neon S3-compatible storage with a scoped credential. SQL records and objects remain external to the Render container. Redis itself is ephemeral; the document worker recovers queued document IDs from PostgreSQL on restart. The deployment is a synthetic portfolio environment, not production insurance infrastructure. Use Render Free and Neon Free, allowing idle suspension and provider quota limits. Hosted credentials are injected by Render and must not be committed. Verify /api/ready, /api/docs/ and the actual live URL before claiming hosted success.
+- **Live application:** [InsureCore on Render](https://insurecore-portfolio-demo.onrender.com/)
+- **API readiness:** [Ready endpoint](https://insurecore-portfolio-demo.onrender.com/api/ready)
+- **API documentation:** [Swagger UI](https://insurecore-portfolio-demo.onrender.com/api/docs/)
+- **Hosting verification (4 December 2026):** Render reported the free service live at revision [`678241e`](https://github.com/Naik1437/InsureCore/commit/678241ecdc163aa4450e9a76c5180da12f041fe4). [Quality CI](https://github.com/Naik1437/InsureCore/actions/runs/47287157394) and [security scan](https://github.com/Naik1437/InsureCore/actions/runs/47287157452) passed for that revision.
+- **Continuous deployment:** Render tracks `main` with **After CI Checks Pass** enabled. The initial hosted deployment was verified; a subsequent GitHub-triggered deployment must be verified separately. Free-tier services may sleep when idle.
+
+The repository includes [Dockerfile.render](Dockerfile.render) and [the Render launcher](deploy/render-start.sh). The single HTTPS web service runs Next.js, Express, the two FastAPI engines, Redis/BullMQ and the evidence worker. The local Docker Compose setup remains unchanged. Hosted Postgres uses an isolated Neon database with distinct migrator, application and worker logins, and the private evidence bucket uses Neon S3-compatible storage with a scoped credential. SQL records and objects remain external to the Render container. Redis itself is ephemeral; the document worker recovers queued document IDs from PostgreSQL on restart. The deployment is a synthetic portfolio environment, not production insurance infrastructure. Use Render Free and Neon Free, allowing idle suspension and provider quota limits. Hosted credentials are injected by Render and must not be committed. Use the live application and readiness endpoints above to confirm availability before each demonstration.
 
 ### Render configuration
 
@@ -47,7 +53,7 @@ The script creates a local .env with independent random secrets on first run and
 
 ### Demo accounts
 
-All six local accounts use the synthetic password `DemoInsure!2026`.
+All six local accounts use the local seed's synthetic demo password. Obtain it from your local seed configuration and keep passwords private; hosted demo credentials are supplied separately.
 
 | Role | Email |
 |---|---|
